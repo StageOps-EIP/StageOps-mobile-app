@@ -119,7 +119,7 @@ règles marquées *(prototype SQLite)* sont à remplacer lors de la migration ve
 ## Méthode de travail
 
 - **Une tâche = une issue = une branche = une PR.** Nommage des branches :
-  `<type>/<n°issue>-<description-courte>` (ex. `feat/23-scan-qr`, `fix/31-incident-form-reset`).
+  `<type>/<n°issue>-<description-courte>` (ex. `feat/22-connexion`, `fix/31-incident-form-reset`).
   Messages de commit au format Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`...).
 - **Toute PR est relue par l'autre membre de l'équipe mobile** avant merge (protection de `main`,
   1 approbation requise). La PR référence son issue (`Closes #n`).
@@ -153,6 +153,7 @@ règles marquées *(prototype SQLite)* sont à remplacer lors de la migration ve
   développement et les tests.
 - « Visualisation technique simplifiée » (plans de scène, patch)
 - Notifications push
+- Scan QR des équipements (abandonné)
 - Internationalisation : l'app est en français uniquement
 - Chiffrement de la base locale (SQLCipher) : à réévaluer quand la sensibilité des données de
   production sera connue
