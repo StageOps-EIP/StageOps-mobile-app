@@ -103,7 +103,6 @@ Les tables SQLite sont décrites dans [`SCHEMA.md`](SCHEMA.md#base-actuelle-prot
 | Connexion | Se connecter, rester connecté, travailler hors ligne pendant une durée limitée. |
 | Projets | Choisir le projet (spectacle, festival…) sur lequel il travaille. |
 | Matériel | Consulter l'inventaire, voir et changer l'état d'un équipement, voir son adressage DMX. |
-| Scan QR | Scanner le QR code d'un équipement pour ouvrir directement sa fiche. |
 | Incidents | Déclarer un problème et suivre sa résolution (lumière et son uniquement). |
 | Événements | Consulter les événements du théâtre. |
 | Équipe | Consulter les membres de l'équipe. |
