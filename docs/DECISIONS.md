@@ -61,3 +61,19 @@ remplace. Les procédures associées vivent dans `docs/RUNBOOK.md`.
 - **Date** : 2026-11-02
 - **Décision** : une branche partagée se met à jour avec `git merge main`, jamais avec `rebase`.
 - **Raison** : ne pas réécrire un historique déjà poussé sur lequel l'autre membre travaille.
+
+## Modèle de données calqué sur le backend
+
+- **Date** : 2026-12-02
+- **Décision** : l'application mobile reprend les valeurs et les noms de champs du backend
+  (cf. modèle cible de `docs/SCHEMA.md`).
+- **Raison** : un seul modèle dans tout le projet, condition pour répliquer les données avec
+  CouchDB.
+
+## Visualisation technique et notifications push hors périmètre de la phase 1
+
+- **Date** : 2026-12-02
+- **Décision** : la visualisation technique simplifiée (plans de scène, patch) et les
+  notifications push ne font pas partie de la phase 1.
+- **Raison** : priorité à l'alignement sur le backend et à la préparation de la migration vers
+  PouchDB.
