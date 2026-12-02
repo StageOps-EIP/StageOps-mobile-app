@@ -77,3 +77,12 @@ remplace. Les procédures associées vivent dans `docs/RUNBOOK.md`.
   notifications push ne font pas partie de la phase 1.
 - **Raison** : priorité à l'alignement sur le backend et à la préparation de la migration vers
   PouchDB.
+
+## Scan QR des équipements abandonné
+
+- **Date** : 2026-12-02
+- **Décision** : l'application ne proposera pas de scan de QR code ; le champ `qr_code` reste
+  dans le modèle, car il fait partie du modèle du backend.
+- **Raison** : décision prise par l'équipe StageOps vis-à-vis du fait que l'on veut moins se
+  focus sur la reconnaissance de problème et plus sur un axe visant à faciliter l'organisation et
+  la gestion d'un événement.
