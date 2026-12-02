@@ -167,8 +167,7 @@ d'un projet, et peuvent mobiliser du matériel et des membres de l'équipe.
 
 > **À quoi ça sert** : chaque fiche matériel décrit un équipement utilisé sur un projet (un
 > projecteur, une console, une enceinte…). C'est l'inventaire du technicien : il y consulte
-> l'état d'un équipement, le met à jour sur le terrain, et retrouve sa fiche en scannant son QR
-> code.
+> l'état d'un équipement et le met à jour sur le terrain.
 
 | Champ | Description |
 |---|---|
@@ -177,7 +176,7 @@ d'un projet, et peuvent mobiliser du matériel et des membres de l'équipe.
 | Nom (`name`) | Nom de l'équipement, par exemple « Lyre face jardin ». Le serveur refuse les noms en double. |
 | Type d'appareil (`kind`) | Dépend du module, voir le tableau ci-dessous. |
 | État (`status`) | OK (`ok`), à vérifier (`to-check`), hors service (`hs`) ou en réparation (`repair`). |
-| QR code (`qr_code`) | Code collé sur l'équipement pour ouvrir sa fiche. Facultatif. |
+| QR code (`qr_code`) | Code de l'étiquette QR collée sur l'équipement. Facultatif. |
 | Emplacement (`location`) et zone (`zone`) | Où se trouve l'équipement. Facultatifs. |
 | Responsable (`responsible_person`) | Personne en charge de l'équipement. Facultatif. |
 | Dernière vérification (`last_check`) | Date du dernier contrôle. Facultatif. |
