@@ -151,8 +151,8 @@ règles marquées *(prototype SQLite)* sont à remplacer lors de la migration ve
 
 - Le backend : il est dans un autre dépôt. Ici, uniquement un serveur de mock pour le
   développement et les tests.
-- « Visualisation technique simplifiée » (plans de scène, patch) [À valider en équipe]
-- Notifications push [À valider en équipe]
+- « Visualisation technique simplifiée » (plans de scène, patch)
+- Notifications push
 - Internationalisation : l'app est en français uniquement
 - Chiffrement de la base locale (SQLCipher) : à réévaluer quand la sensibilité des données de
   production sera connue
