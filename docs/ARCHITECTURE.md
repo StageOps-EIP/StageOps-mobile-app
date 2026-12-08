@@ -22,7 +22,7 @@ Le code vit dans `apps/mobile/src/`, rangé en couches :
 
 | Couche | Dossier | Rôle |
 |---|---|---|
-| Écrans | `src/app/` | Ce que le technicien voit et touche : les écrans et la navigation. |
+| Écrans | `src/presentation/` | Ce que le technicien voit et touche : les écrans et la navigation. |
 | Logique métier | `src/features/` | Les règles de l'application, avec un dossier par domaine métier, chacun avec `usecases/` et `ui/`. |
 | Technique | `src/infra/` | La base du téléphone, la synchronisation, les appels au serveur et les logs. |
 | Commun | `src/shared/` | Les types, constantes et petits outils utilisés par toutes les couches. |
@@ -35,7 +35,7 @@ Chaque couche n'utilise que la couche juste en dessous : écrans → logique mé
   `@infra/sync`, `@infra/api`) : il passe par un use-case.
 - Le logger (`@infra/logging`) est importable partout.
 - `src/shared/` est importable par toutes les couches et n'importe rien d'autre.
-- Seule exception autorisée : `src/app/AppProviders.tsx`, qui ouvre la base, applique les
+- Seule exception autorisée : `src/presentation/AppProviders.tsx`, qui ouvre la base, applique les
   migrations et insère les données de démo au démarrage, avant d'afficher le premier écran.
 
 Ainsi, les écrans restent simples et la logique peut être testée seule.
@@ -58,7 +58,7 @@ flowchart TD
     T["Technicien sur le terrain"]
 
     subgraph Telephone["Téléphone"]
-        E["Écrans — src/app/"]
+        E["Écrans — src/presentation/"]
         L["Use-cases — src/features/"]
         subgraph Technique["Technique — src/infra/"]
             B[("SQLite<br/>tables métier + outbox_events")]
@@ -125,7 +125,7 @@ flowchart TD
     T["Technicien sur le terrain"]
 
     subgraph Telephone["Téléphone"]
-        E["Écrans — src/app/"]
+        E["Écrans — src/presentation/"]
         L["Logique métier — src/features/"]
         subgraph Technique["Technique — src/infra/"]
             B[("Base du téléphone<br/>PouchDB")]

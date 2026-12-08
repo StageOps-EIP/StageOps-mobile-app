@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
-import type { RootStackScreenProps } from '@app/navigation/types';
+import type { RootStackScreenProps } from '@presentation/navigation/types';
 import {
   fetchEquipmentById,
   updateEquipmentStatus,

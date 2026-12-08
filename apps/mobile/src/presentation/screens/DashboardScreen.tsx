@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
-import type { TabScreenProps } from '@app/navigation/types';
+import type { TabScreenProps } from '@presentation/navigation/types';
 import { SyncStatusBanner } from '@features/sync/ui/SyncStatusBanner';
 import { StatsGrid } from '@features/dashboard/ui/DashboardCards';
 import {

@@ -32,7 +32,7 @@ maintenue).
 
 - **Expo SDK 58** + **React Native 0.88** + **React 19.3**, TypeScript 6.0 en mode `strict`
 - **Navigation** : `@react-navigation` 7 (native-stack + bottom-tabs), params entièrement typés
-  (`src/app/navigation/types.ts`)
+  (`src/presentation/navigation/types.ts`)
 - **Base locale** : `expo-sqlite` brut, sans ORM, mode WAL
 - **Réseau** : `fetch` encapsulé dans `src/infra/api/httpClient.ts` (timeout, erreurs typées),
   connectivité via `@react-native-community/netinfo`
@@ -98,13 +98,13 @@ Détail complet dans `docs/ARCHITECTURE.md`. Règles à respecter pour tout nouv
 règles marquées *(prototype SQLite)* sont à remplacer lors de la migration vers PouchDB
 (cf. `docs/DECISIONS.md`).
 
-- Pipeline strict : écrans (`src/app/`) → use-cases (`src/features/<domaine>/usecases/`) →
+- Pipeline strict : écrans (`src/presentation/`) → use-cases (`src/features/<domaine>/usecases/`) →
   infra (`src/infra/`) → base locale / HTTP.
 - **Un écran n'importe jamais les repositories, le moteur de sync ni le client HTTP**
   (`@infra/db`, `@infra/sync`, `@infra/api`) : il passe par un use-case. Le logger
   (`@infra/logging`) est importable partout. `src/shared/` est importable par toutes les couches
   et n'importe rien d'autre.
-- Seule exception autorisée : `src/app/AppProviders.tsx`, qui ouvre la base, applique les
+- Seule exception autorisée : `src/presentation/AppProviders.tsx`, qui ouvre la base, applique les
   migrations et insère les données de démo au démarrage, avant d'afficher le premier écran.
 - `src/features/` est organisé **par domaine métier** (`dashboard`, `incidents`, `inventory`,
   `sync`), chacun avec `usecases/` et `ui/`. Un nouveau domaine suit ce gabarit.

@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
-import type { TabScreenProps } from '@app/navigation/types';
+import type { TabScreenProps } from '@presentation/navigation/types';
 import { getAllEvents, resetEvent } from '@infra/db/repos/outboxRepo';
 import { syncNow, isSyncing } from '@infra/sync/syncEngine';
 import type { OutboxEvent, OutboxStatus } from '@shared/types';

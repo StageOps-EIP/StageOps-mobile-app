@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
-import { RootNavigator } from '@app/navigation/RootNavigator';
-import { AppProviders } from '@app/AppProviders';
+import { RootNavigator } from '@presentation/navigation/RootNavigator';
+import { AppProviders } from '@presentation/AppProviders';
 
 export default function App() {
   return (

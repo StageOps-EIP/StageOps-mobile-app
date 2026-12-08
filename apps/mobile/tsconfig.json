@@ -6,8 +6,8 @@
       "@/*": [
         "./src/*"
       ],
-      "@app/*": [
-        "./src/app/*"
+      "@presentation/*": [
+        "./src/presentation/*"
       ],
       "@features/*": [
         "./src/features/*"

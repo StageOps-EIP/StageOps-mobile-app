@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { TabScreenProps } from '@app/navigation/types';
+import type { TabScreenProps } from '@presentation/navigation/types';
 
 type Props = TabScreenProps<'Settings'>;
 
