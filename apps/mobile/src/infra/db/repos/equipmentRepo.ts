@@ -1,5 +1,5 @@
 import { run, getAll, getFirst } from '@infra/db/db';
-import type { Equipment, EquipmentStatus, EquipmentCategory } from '@shared/types';
+import type { Equipment, EquipmentStatus, Module } from '@shared/types';
 
 // ─────────────────────────────────────────────
 // Filter type
@@ -8,7 +8,7 @@ import type { Equipment, EquipmentStatus, EquipmentCategory } from '@shared/type
 export interface EquipmentFilter {
   search?: string;
   status?: EquipmentStatus | null;
-  category?: EquipmentCategory | null;
+  module?: Module | null;
 }
 
 // ─────────────────────────────────────────────
@@ -21,7 +21,7 @@ export async function getAllEquipment(): Promise<Equipment[]> {
 }
 
 /**
- * Returns equipment filtered by optional search text, status and category.
+ * Returns equipment filtered by optional search text, status and module.
  * All filtering is done in SQL for efficiency.
  */
 export async function listEquipment(filter: EquipmentFilter = {}): Promise<Equipment[]> {
@@ -32,14 +32,14 @@ export async function listEquipment(filter: EquipmentFilter = {}): Promise<Equip
     conditions.push('status = ?');
     params.push(filter.status);
   }
-  if (filter.category) {
-    conditions.push('category = ?');
-    params.push(filter.category);
+  if (filter.module) {
+    conditions.push('module = ?');
+    params.push(filter.module);
   }
   if (filter.search && filter.search.trim().length > 0) {
-    conditions.push('(name LIKE ? OR location LIKE ? OR responsible_name LIKE ?)');
+    conditions.push('(name LIKE ? OR location LIKE ? OR zone LIKE ? OR responsible_person LIKE ?)');
     const term = `%${filter.search.trim()}%`;
-    params.push(term, term, term);
+    params.push(term, term, term, term);
   }
 
   return getAll<Equipment>(
@@ -65,31 +65,49 @@ export async function getEquipmentById(id: string): Promise<Equipment | null> {
 export async function upsertEquipment(eq: Equipment): Promise<void> {
   await run(
     `INSERT INTO equipment
-       (id, name, category, qr_code, location, status,
-        responsible_name, last_check_at, notes, updated_at, deleted_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       (id, project_id, module, name, kind, qr_code, status, location, zone,
+        responsible_person, last_check, available_from, available_to,
+        dmx_universe, dmx_address, dmx_channels, notes, created_at, updated_at, deleted_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
-       name             = excluded.name,
-       category         = excluded.category,
-       qr_code          = excluded.qr_code,
-       location         = excluded.location,
-       status           = excluded.status,
-       responsible_name = excluded.responsible_name,
-       last_check_at    = excluded.last_check_at,
-       notes            = excluded.notes,
-       updated_at       = excluded.updated_at,
-       deleted_at       = excluded.deleted_at
+       project_id         = excluded.project_id,
+       module             = excluded.module,
+       name               = excluded.name,
+       kind               = excluded.kind,
+       qr_code            = excluded.qr_code,
+       status             = excluded.status,
+       location           = excluded.location,
+       zone               = excluded.zone,
+       responsible_person = excluded.responsible_person,
+       last_check         = excluded.last_check,
+       available_from     = excluded.available_from,
+       available_to       = excluded.available_to,
+       dmx_universe       = excluded.dmx_universe,
+       dmx_address        = excluded.dmx_address,
+       dmx_channels       = excluded.dmx_channels,
+       notes              = excluded.notes,
+       updated_at         = excluded.updated_at,
+       deleted_at         = excluded.deleted_at
      WHERE excluded.updated_at >= equipment.updated_at`,
     [
       eq.id,
+      eq.project_id,
+      eq.module,
       eq.name,
-      eq.category,
-      eq.qr_code,
-      eq.location,
+      eq.kind,
+      eq.qr_code ?? null,
       eq.status,
-      eq.responsible_name ?? null,
-      eq.last_check_at ?? null,
+      eq.location ?? null,
+      eq.zone ?? null,
+      eq.responsible_person ?? null,
+      eq.last_check ?? null,
+      eq.available_from ?? null,
+      eq.available_to ?? null,
+      eq.dmx_universe ?? null,
+      eq.dmx_address ?? null,
+      eq.dmx_channels ?? null,
       eq.notes ?? null,
+      eq.created_at,
       eq.updated_at,
       eq.deleted_at ?? null,
     ],

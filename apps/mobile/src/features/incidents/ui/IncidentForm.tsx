@@ -7,22 +7,32 @@ import {
   StyleSheet,
 } from 'react-native';
 import { useState } from 'react';
-import type { IncidentSeverity } from '@shared/types';
+import { MODULE_LABEL } from '@shared/labels';
+import type { IncidentSeverity, Module } from '@shared/types';
 import type { CreateIncidentInput } from '../usecases/incidentUsecases';
 
 // ─────────────────────────────────────────────
-// Severity chips
+// Chip options
 // ─────────────────────────────────────────────
 
-const SEVERITY_OPTIONS: {
-  value: IncidentSeverity;
+interface ChipOption<T> {
+  value: T;
   label: string;
   color: string;
   bg: string;
-}[] = [
-  { value: 'FAIBLE', label: 'Faible', color: '#86efac', bg: '#14532d' },
-  { value: 'MOYENNE', label: 'Moyenne', color: '#fcd34d', bg: '#451a03' },
-  { value: 'ELEVEE', label: 'Élevée', color: '#fca5a5', bg: '#450a0a' },
+}
+
+const MODULE_OPTIONS: ChipOption<Module>[] = [
+  { value: 'lighting', label: MODULE_LABEL.lighting, color: '#fde68a', bg: '#1c1917' },
+  { value: 'audio', label: MODULE_LABEL.audio, color: '#c4b5fd', bg: '#2e1065' },
+  { value: 'stage', label: MODULE_LABEL.stage, color: '#94a3b8', bg: '#0f172a' },
+];
+
+const SEVERITY_OPTIONS: ChipOption<IncidentSeverity>[] = [
+  { value: 'low', label: 'Faible', color: '#86efac', bg: '#14532d' },
+  { value: 'medium', label: 'Moyenne', color: '#fcd34d', bg: '#451a03' },
+  { value: 'high', label: 'Élevée', color: '#fca5a5', bg: '#450a0a' },
+  { value: 'critical', label: 'Critique', color: '#f0abfc', bg: '#4a044e' },
 ];
 
 // ─────────────────────────────────────────────
@@ -37,24 +47,72 @@ export interface IncidentFormState {
 
 export const EMPTY_FORM: IncidentFormState = {
   title: '',
-  severity: 'MOYENNE',
+  severity: 'medium',
   description: '',
 };
 
 interface Props {
   initialEquipmentId?: string;
+  initialModule?: Module;
   submitting: boolean;
   error: string | null;
   onSubmit: (input: CreateIncidentInput) => void;
 }
 
 // ─────────────────────────────────────────────
+// Chip row
+// ─────────────────────────────────────────────
+
+function ChipRow<T extends string>({
+  options,
+  selected,
+  disabled,
+  onSelect,
+}: {
+  options: ChipOption<T>[];
+  selected: T;
+  disabled: boolean;
+  onSelect: (value: T) => void;
+}) {
+  return (
+    <View style={styles.chipRow}>
+      {options.map(opt => {
+        const active = selected === opt.value;
+        return (
+          <TouchableOpacity
+            key={opt.value}
+            style={[styles.chip, active && { backgroundColor: opt.bg, borderColor: opt.color }]}
+            onPress={() => onSelect(opt.value)}
+            disabled={disabled}
+            accessibilityRole="button"
+            accessibilityLabel={opt.label}
+            accessibilityState={{ selected: active }}
+          >
+            <View style={[styles.chipDot, { backgroundColor: opt.color }]} />
+            <Text style={[styles.chipLabel, active && { color: opt.color, fontWeight: '700' }]}>
+              {opt.label}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
+// ─────────────────────────────────────────────
 // Component
 // ─────────────────────────────────────────────
 
-export function IncidentForm({ initialEquipmentId, submitting, error, onSubmit }: Props) {
+export function IncidentForm({
+  initialEquipmentId,
+  initialModule,
+  submitting,
+  error,
+  onSubmit,
+}: Props) {
   const [form, setForm] = useState<IncidentFormState>(EMPTY_FORM);
   const [equipmentId, setEquipmentId] = useState(initialEquipmentId ?? '');
+  const [module, setModule] = useState<Module>(initialModule ?? 'lighting');
 
   const set = <K extends keyof IncidentFormState>(key: K, value: IncidentFormState[K]) =>
     setForm(prev => ({ ...prev, [key]: value }));
@@ -65,6 +123,7 @@ export function IncidentForm({ initialEquipmentId, submitting, error, onSubmit }
     if (!canSubmit) return;
     onSubmit({
       title: form.title,
+      module,
       severity: form.severity,
       description: form.description,
       equipment_id: equipmentId.trim() || undefined,
@@ -98,31 +157,23 @@ export function IncidentForm({ initialEquipmentId, submitting, error, onSubmit }
         editable={!submitting}
       />
 
+      {/* Module */}
+      <Text style={styles.label}>Module</Text>
+      <ChipRow
+        options={MODULE_OPTIONS}
+        selected={module}
+        disabled={submitting}
+        onSelect={setModule}
+      />
+
       {/* Severity */}
       <Text style={styles.label}>Sévérité</Text>
-      <View style={styles.severityRow}>
-        {SEVERITY_OPTIONS.map(opt => {
-          const active = form.severity === opt.value;
-          return (
-            <TouchableOpacity
-              key={opt.value}
-              style={[
-                styles.severityChip,
-                active && { backgroundColor: opt.bg, borderColor: opt.color },
-              ]}
-              onPress={() => set('severity', opt.value)}
-              disabled={submitting}
-            >
-              <View style={[styles.severityDot, { backgroundColor: opt.color }]} />
-              <Text
-                style={[styles.severityLabel, active && { color: opt.color, fontWeight: '700' }]}
-              >
-                {opt.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      <ChipRow
+        options={SEVERITY_OPTIONS}
+        selected={form.severity}
+        disabled={submitting}
+        onSelect={value => set('severity', value)}
+      />
 
       {/* Description */}
       <Text style={styles.label}>Description</Text>
@@ -189,29 +240,29 @@ const styles = StyleSheet.create({
     height: 110,
     textAlignVertical: 'top',
   },
-  severityRow: {
+  chipRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
   },
-  severityChip: {
+  chip: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 5,
     paddingVertical: 11,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#334155',
     backgroundColor: '#1e293b',
   },
-  severityDot: {
+  chipDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
   },
-  severityLabel: {
-    fontSize: 13,
+  chipLabel: {
+    fontSize: 12,
     fontWeight: '500',
     color: '#94a3b8',
   },

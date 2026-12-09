@@ -8,26 +8,24 @@ import {
   type ListRenderItemInfo,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import type { Equipment, EquipmentStatus, EquipmentCategory } from '@shared/types';
+import { KIND_LABEL, MODULE_LABEL } from '@shared/labels';
+import type { Equipment, EquipmentStatus, Module } from '@shared/types';
 
 // ─────────────────────────────────────────────
 // Badge maps
 // ─────────────────────────────────────────────
 
 const STATUS_META: Record<EquipmentStatus, { label: string; bg: string; fg: string }> = {
-  OK: { label: 'OK', bg: '#14532d', fg: '#86efac' },
-  A_VERIFIER: { label: 'À vérifier', bg: '#451a03', fg: '#fcd34d' },
-  HS: { label: 'HS', bg: '#450a0a', fg: '#fca5a5' },
-  EN_REPARATION: { label: 'En réparation', bg: '#0c2240', fg: '#7dd3fc' },
+  ok: { label: 'OK', bg: '#14532d', fg: '#86efac' },
+  'to-check': { label: 'À vérifier', bg: '#451a03', fg: '#fcd34d' },
+  hs: { label: 'HS', bg: '#450a0a', fg: '#fca5a5' },
+  repair: { label: 'En réparation', bg: '#0c2240', fg: '#7dd3fc' },
 };
 
-const CATEGORY_META: Record<EquipmentCategory, { label: string; bg: string; fg: string }> = {
-  SON: { label: 'Son', bg: '#2e1065', fg: '#c4b5fd' },
-  LUMIERE: { label: 'Lumière', bg: '#1c1917', fg: '#fde68a' },
-  VIDEO: { label: 'Vidéo', bg: '#042f2e', fg: '#5eead4' },
-  PLATEAU: { label: 'Plateau', bg: '#0f172a', fg: '#94a3b8' },
-  SECURITE: { label: 'Sécu', bg: '#450a0a', fg: '#fca5a5' },
-  ACCROCHE: { label: 'Accroche', bg: '#1c1917', fg: '#d6d3d1' },
+const MODULE_COLORS: Record<Module, { bg: string; fg: string }> = {
+  lighting: { bg: '#1c1917', fg: '#fde68a' },
+  audio: { bg: '#2e1065', fg: '#c4b5fd' },
+  stage: { bg: '#0f172a', fg: '#94a3b8' },
 };
 
 // ─────────────────────────────────────────────
@@ -62,7 +60,8 @@ const badgeStyles = StyleSheet.create({
 
 function EquipmentRow({ item, onPress }: { item: Equipment; onPress: (id: string) => void }) {
   const statusMeta = STATUS_META[item.status];
-  const catMeta = CATEGORY_META[item.category];
+  const moduleColors = MODULE_COLORS[item.module];
+  const moduleLabel = `${MODULE_LABEL[item.module]} · ${KIND_LABEL[item.kind]}`;
 
   return (
     <TouchableOpacity style={rowStyles.card} onPress={() => onPress(item.id)} activeOpacity={0.75}>
@@ -74,16 +73,18 @@ function EquipmentRow({ item, onPress }: { item: Equipment; onPress: (id: string
       </View>
 
       <View style={rowStyles.badgeRow}>
-        <Badge label={catMeta.label} bg={catMeta.bg} fg={catMeta.fg} />
+        <Badge label={moduleLabel} bg={moduleColors.bg} fg={moduleColors.fg} />
         <Badge label={statusMeta.label} bg={statusMeta.bg} fg={statusMeta.fg} />
       </View>
 
-      <View style={rowStyles.locationRow}>
-        <Ionicons name="location-outline" size={13} color="#64748b" />
-        <Text style={rowStyles.location} numberOfLines={1}>
-          {item.location}
-        </Text>
-      </View>
+      {item.location ? (
+        <View style={rowStyles.locationRow}>
+          <Ionicons name="location-outline" size={13} color="#64748b" />
+          <Text style={rowStyles.location} numberOfLines={1}>
+            {item.location}
+          </Text>
+        </View>
+      ) : null}
     </TouchableOpacity>
   );
 }

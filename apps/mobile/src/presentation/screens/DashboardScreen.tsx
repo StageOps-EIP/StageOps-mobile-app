@@ -19,22 +19,24 @@ import {
   getRecentIncidents,
   type DashboardStats,
 } from '@features/dashboard/usecases/dashboardUsecases';
-import type { Incident } from '@shared/types';
+import type { Incident, IncidentSeverity } from '@shared/types';
 
 // ─────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────
 
-const SEVERITY_COLOR: Record<string, string> = {
-  ELEVEE: '#ef4444',
-  MOYENNE: '#f59e0b',
-  FAIBLE: '#22c55e',
+const SEVERITY_COLOR: Record<IncidentSeverity, string> = {
+  critical: '#d946ef',
+  high: '#ef4444',
+  medium: '#f59e0b',
+  low: '#22c55e',
 };
 
-const SEVERITY_LABEL: Record<string, string> = {
-  ELEVEE: 'Élevée',
-  MOYENNE: 'Moyenne',
-  FAIBLE: 'Faible',
+const SEVERITY_LABEL: Record<IncidentSeverity, string> = {
+  critical: 'Critique',
+  high: 'Élevée',
+  medium: 'Moyenne',
+  low: 'Faible',
 };
 
 function formatTime(epochMs: number): string {

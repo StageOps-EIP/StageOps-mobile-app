@@ -70,6 +70,44 @@ remplace. Les procédures associées vivent dans `docs/RUNBOOK.md`.
 - **Raison** : un seul modèle dans tout le projet, condition pour répliquer les données avec
   CouchDB.
 
+## Conversion des données du prototype vers le modèle du backend
+
+- **Date** : 2026-12-08
+- **Décision** : la version 4 de la base convertit les données déjà présentes sur le téléphone
+  vers le modèle du backend. Chaque ancienne catégorie devient un module et un type d'appareil :
+  son et lumière gardent leur métier, plateau, sécurité et accroche vont dans le module plateau.
+  La vidéo, qui n'existe pas dans le backend, est rangée dans le plateau. Un incident prend le
+  module de son équipement, ou le plateau s'il n'en a pas. Une valeur inconnue arrête la
+  conversion sans rien modifier.
+- **Raison** : garder les données des testeurs plutôt que de vider la base, sans jamais en
+  inventer.
+
+## Numéros de version 2 et 3 de la base réservés
+
+- **Date** : 2026-12-09
+- **Décision** : les versions 2 et 3 de la base locale ne sont jamais réutilisées ; la
+  conversion vers le modèle du backend est la version 4.
+- **Raison** : l'ancienne version de l'app (avant la réinitialisation de `main`) les a déjà
+  appliquées sur des téléphones. Réutiliser un de ces numéros empêcherait la nouvelle conversion
+  de s'appliquer sur ces téléphones.
+
+## Jours sans heure enregistrés au format année-mois-jour
+
+- **Date** : 2026-12-08
+- **Décision** : les jours sans heure (date d'un incident, disponibilité d'un équipement) sont
+  enregistrés en texte au format année-mois-jour, comme dans le backend. Les dates avec une heure
+  restent en millisecondes.
+- **Raison** : un jour n'a pas d'heure ; le convertir en millisecondes le ferait changer de date
+  selon le fuseau horaire.
+
+## Un seul projet de démonstration en attendant le choix du projet
+
+- **Date** : 2026-12-08
+- **Décision** : tant que l'application ne permet pas de choisir un projet, tout le matériel et
+  tous les incidents sont rattachés à un même projet de démonstration.
+- **Raison** : le backend exige un projet sur chaque fiche ; le choix du projet viendra dans une
+  autre issue.
+
 ## Visualisation technique et notifications push hors périmètre de la phase 1
 
 - **Date** : 2026-12-02

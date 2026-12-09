@@ -1,38 +1,67 @@
+// Values and field names mirror the backend models (docs/SCHEMA.md, target model).
+// Timestamps are epoch ms; calendar days (no time of day) are 'YYYY-MM-DD' strings.
+
+// ─────────────────────────────────────────────
+// Modules
+// ─────────────────────────────────────────────
+export const MODULES = ['lighting', 'audio', 'stage'] as const;
+export type Module = (typeof MODULES)[number];
+
 // ─────────────────────────────────────────────
 // Equipment
 // ─────────────────────────────────────────────
-export type EquipmentCategory = 'SON' | 'LUMIERE' | 'VIDEO' | 'PLATEAU' | 'SECURITE' | 'ACCROCHE';
+export const EQUIPMENT_KINDS = {
+  lighting: ['moving-head', 'fixed', 'laser', 'other'],
+  audio: ['microphone', 'wireless', 'console', 'speaker', 'other'],
+  stage: ['set', 'safety', 'rigging', 'other'],
+} as const satisfies Record<Module, readonly string[]>;
+export type EquipmentKind = (typeof EQUIPMENT_KINDS)[Module][number];
 
-export type EquipmentStatus = 'OK' | 'A_VERIFIER' | 'HS' | 'EN_REPARATION';
+export type EquipmentStatus = 'ok' | 'to-check' | 'hs' | 'repair';
 
 export interface Equipment {
   id: string;
+  project_id: string;
+  module: Module;
   name: string;
-  category: EquipmentCategory;
-  qr_code: string;
-  location: string;
+  kind: EquipmentKind;
+  qr_code: string | null;
   status: EquipmentStatus;
-  responsible_name: string | null;
-  last_check_at: number | null; // epoch ms
+  location: string | null;
+  zone: string | null;
+  responsible_person: string | null;
+  last_check: number | null;
+  available_from: string | null;
+  available_to: string | null;
+  dmx_universe: number | null;
+  dmx_address: number | null;
+  dmx_channels: number | null;
   notes: string | null;
-  updated_at: number; // epoch ms
+  created_at: number;
+  updated_at: number;
   deleted_at: number | null;
 }
 
 // ─────────────────────────────────────────────
 // Incidents
 // ─────────────────────────────────────────────
-export type IncidentSeverity = 'FAIBLE' | 'MOYENNE' | 'ELEVEE';
-export type IncidentStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
+export type IncidentSeverity = 'low' | 'medium' | 'high' | 'critical';
+export type IncidentStatus = 'open' | 'in-progress' | 'resolved' | 'closed';
 
 export interface Incident {
   id: string;
-  equipment_id: string | null;
+  project_id: string;
+  module: Module;
   title: string;
+  description: string | null;
   severity: IncidentSeverity;
   status: IncidentStatus;
-  description: string | null;
-  created_by: string | null;
+  equipment_id: string | null;
+  date: string;
+  reported_by: string | null;
+  resolved_at: number | null;
+  resolution_notes: string | null;
+  images: string[];
   created_at: number;
   updated_at: number;
   deleted_at: number | null;

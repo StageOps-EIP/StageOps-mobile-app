@@ -1,6 +1,7 @@
 import { View, Text, TextInput, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import type { EquipmentStatus, EquipmentCategory } from '@shared/types';
+import { MODULE_LABEL } from '@shared/labels';
+import { MODULES, type EquipmentStatus, type Module } from '@shared/types';
 import type { InventoryFilter } from '../usecases/inventoryUsecases';
 
 // ─────────────────────────────────────────────
@@ -9,20 +10,15 @@ import type { InventoryFilter } from '../usecases/inventoryUsecases';
 
 const STATUS_CHIPS: { value: EquipmentStatus | null; label: string; color: string }[] = [
   { value: null, label: 'Tous', color: '#64748b' },
-  { value: 'OK', label: 'OK', color: '#22c55e' },
-  { value: 'A_VERIFIER', label: 'À vérifier', color: '#f59e0b' },
-  { value: 'HS', label: 'HS', color: '#ef4444' },
-  { value: 'EN_REPARATION', label: 'En réparation', color: '#38bdf8' },
+  { value: 'ok', label: 'OK', color: '#22c55e' },
+  { value: 'to-check', label: 'À vérifier', color: '#f59e0b' },
+  { value: 'hs', label: 'HS', color: '#ef4444' },
+  { value: 'repair', label: 'En réparation', color: '#38bdf8' },
 ];
 
-const CATEGORY_CHIPS: { value: EquipmentCategory | null; label: string }[] = [
+const MODULE_CHIPS: { value: Module | null; label: string }[] = [
   { value: null, label: 'Tout' },
-  { value: 'SON', label: 'Son' },
-  { value: 'LUMIERE', label: 'Lumière' },
-  { value: 'VIDEO', label: 'Vidéo' },
-  { value: 'PLATEAU', label: 'Plateau' },
-  { value: 'SECURITE', label: 'Sécu' },
-  { value: 'ACCROCHE', label: 'Accroche' },
+  ...MODULES.map(module => ({ value: module, label: MODULE_LABEL[module] })),
 ];
 
 // ─────────────────────────────────────────────
@@ -122,18 +118,18 @@ export function EquipmentFilters({ filter, onChange }: Props) {
         ))}
       </ScrollView>
 
-      {/* Category chips */}
+      {/* Module chips */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.chipRow}
       >
-        {CATEGORY_CHIPS.map(chip => (
+        {MODULE_CHIPS.map(chip => (
           <Chip
-            key={chip.value ?? '_all_cat'}
+            key={chip.value ?? '_all_module'}
             label={chip.label}
-            active={filter.category === chip.value}
-            onPress={() => onChange({ ...filter, category: chip.value })}
+            active={filter.module === chip.value}
+            onPress={() => onChange({ ...filter, module: chip.value })}
           />
         ))}
       </ScrollView>

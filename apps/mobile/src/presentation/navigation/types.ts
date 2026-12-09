@@ -1,6 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps } from '@react-navigation/native';
+import type { Module } from '@shared/types';
 
 // ────────────────────────────────────────────────
 // Root Stack
@@ -16,7 +17,7 @@ export type RootStackParamList = {
 export type TabParamList = {
   Dashboard: undefined;
   Inventory: undefined;
-  IncidentCreate: { equipmentId?: string } | undefined;
+  IncidentCreate: { equipmentId?: string; module?: Module } | undefined;
   SyncQueue: undefined;
   Settings: undefined;
 };
