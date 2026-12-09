@@ -124,3 +124,31 @@ remplace. Les procédures associées vivent dans `docs/RUNBOOK.md`.
 - **Raison** : décision prise par l'équipe StageOps vis-à-vis du fait que l'on veut moins se
   focus sur la reconnaissance de problème et plus sur un axe visant à faciliter l'organisation et
   la gestion d'un événement.
+
+## PouchDB validé sur le téléphone, dans Expo Go
+
+- **Date** : 2026-12-09
+- **Décision** : PouchDB fonctionne dans l'application, dans Expo Go, avec Expo SDK 58 et React
+  Native 0.88. Il range ses données dans `expo-sqlite`, déjà inclus dans Expo Go. La migration
+  vers PouchDB n'attend donc pas le development build, qui reste nécessaire pour publier
+  l'application.
+- **Raison** : l'essai de l'issue #21 l'a vérifié sur un iPhone, avec un CouchDB de test sur le
+  réseau local. La branche `chore/21-essai-pouchdb` n'est jamais mergée. Résultats : synchronisation
+  dans les deux sens, travail hors ligne puis rattrapage automatique, données conservées après
+  fermeture, conflits détectés puis résolus de façon identique des deux côtés, et un millier de
+  fiches créées, envoyées ou récupérées en moins d'une demi-seconde. Détails et limites sur la
+  page wiki
+  [Migration PouchDB / CouchDB](https://github.com/StageOps-EIP/StageOps/wiki/Migration-PouchDB-CouchDB).
+
+## Adaptateur SQLite de PouchDB : celui d'expo-sqlite, avec une copie chez nous
+
+- **Date** : 2026-12-09
+- **Décision** : PouchDB range ses données grâce à l'adaptateur `pouchdb-adapter-generic-sqlite`
+  et à son pilote pour `expo-sqlite`. Avant de l'utiliser dans l'application, on en garde une
+  copie dans l'organisation StageOps. L'adaptateur de craftzdog, plus répandu, sera réévalué
+  quand le development build existera.
+- **Raison** : c'est le seul adaptateur essayé qui marche dans Expo Go. Il est en revanche très
+  récent (version 0.1), prévu pour Expo SDK 57, et son dépôt GitHub n'est plus accessible : une
+  copie protège le projet s'il disparaît. Changer d'adaptateur plus tard ne touche que
+  l'ouverture de la base, mais oblige à re-télécharger les données du téléphone depuis le
+  serveur.
