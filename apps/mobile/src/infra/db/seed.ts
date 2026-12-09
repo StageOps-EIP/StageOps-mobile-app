@@ -1,5 +1,7 @@
 import { getAll, transaction } from './db';
 import { log } from '@infra/logging/log';
+import { DEMO_PROJECT_ID } from '@shared/constants';
+import { toLocalDay } from '@shared/time';
 import type { Equipment, Incident } from '@shared/types';
 
 const TAG = 'Seed';
@@ -17,156 +19,203 @@ const d = (n: number) => n * 24 * h(1);
 // Demo data
 // ─────────────────────────────────────────────
 
+function equipment(
+  fields: Pick<Equipment, 'id' | 'module' | 'name' | 'kind' | 'status'> & Partial<Equipment>,
+): Equipment {
+  const updatedAt = fields.updated_at ?? ago(d(1));
+  return {
+    project_id: DEMO_PROJECT_ID,
+    qr_code: null,
+    location: null,
+    zone: null,
+    responsible_person: null,
+    last_check: null,
+    available_from: null,
+    available_to: null,
+    dmx_universe: null,
+    dmx_address: null,
+    dmx_channels: null,
+    notes: null,
+    created_at: updatedAt,
+    updated_at: updatedAt,
+    deleted_at: null,
+    ...fields,
+  };
+}
+
+function incident(
+  fields: Pick<
+    Incident,
+    'id' | 'module' | 'title' | 'severity' | 'status' | 'equipment_id' | 'created_at'
+  > &
+    Partial<Incident>,
+): Incident {
+  return {
+    project_id: DEMO_PROJECT_ID,
+    description: null,
+    date: toLocalDay(fields.created_at),
+    reported_by: null,
+    resolved_at: null,
+    resolution_notes: null,
+    images: [],
+    updated_at: fields.created_at,
+    deleted_at: null,
+    ...fields,
+  };
+}
+
 const EQUIPMENT: Equipment[] = [
-  {
+  equipment({
     id: 'equip-001',
+    module: 'audio',
     name: 'Console Son DiGiCo SD12',
-    category: 'SON',
+    kind: 'console',
+    status: 'ok',
     qr_code: 'QR-SOUND-001',
     location: 'Régie Son',
-    status: 'OK',
-    responsible_name: 'Martin Dupont',
-    last_check_at: ago(d(2)),
-    notes: null,
+    responsible_person: 'Martin Dupont',
+    last_check: ago(d(2)),
     updated_at: ago(d(2)),
-    deleted_at: null,
-  },
-  {
+  }),
+  equipment({
     id: 'equip-002',
+    module: 'audio',
     name: 'Enceinte L-Acoustics K2 L',
-    category: 'SON',
+    kind: 'speaker',
+    status: 'ok',
     qr_code: 'QR-SOUND-002',
     location: 'Fond de scène',
-    status: 'OK',
-    responsible_name: 'Martin Dupont',
-    last_check_at: ago(d(1)),
+    responsible_person: 'Martin Dupont',
+    last_check: ago(d(1)),
     notes: 'Vérifier câblage XLR',
     updated_at: ago(d(1)),
-    deleted_at: null,
-  },
-  {
+  }),
+  equipment({
     id: 'equip-003',
+    module: 'lighting',
     name: 'Console Lumière GrandMA3',
-    category: 'LUMIERE',
+    kind: 'other',
+    status: 'to-check',
     qr_code: 'QR-LIGHT-001',
     location: 'Régie Lumière',
-    status: 'A_VERIFIER',
-    responsible_name: 'Sophie Lemaire',
-    last_check_at: ago(d(5)),
+    responsible_person: 'Sophie Lemaire',
+    last_check: ago(d(5)),
     notes: 'Patch DMX à reconfigurer',
     updated_at: ago(d(5)),
-    deleted_at: null,
-  },
-  {
+  }),
+  equipment({
     id: 'equip-004',
+    module: 'lighting',
     name: 'Lyre Robe BMFL Spot',
-    category: 'LUMIERE',
+    kind: 'moving-head',
+    status: 'hs',
     qr_code: 'QR-LIGHT-002',
     location: 'Gril',
-    status: 'HS',
-    responsible_name: 'Sophie Lemaire',
-    last_check_at: ago(d(3)),
+    zone: 'Perche 3',
+    responsible_person: 'Sophie Lemaire',
+    last_check: ago(d(3)),
+    dmx_universe: 1,
+    dmx_address: 1,
+    dmx_channels: 34,
     notes: 'Moteur pan bloqué — en attente pièce',
     updated_at: ago(h(6)),
-    deleted_at: null,
-  },
-  {
+  }),
+  equipment({
     id: 'equip-005',
-    name: 'Projecteur Vidéo Panasonic PT-RQ35K',
-    category: 'VIDEO',
-    qr_code: 'QR-VIDEO-001',
-    location: 'Fond de scène',
-    status: 'OK',
-    responsible_name: 'Léa Bernard',
-    last_check_at: ago(d(1)),
-    notes: null,
+    module: 'lighting',
+    name: 'Découpe ETC Source Four',
+    kind: 'fixed',
+    status: 'ok',
+    qr_code: 'QR-LIGHT-003',
+    location: 'Face',
+    responsible_person: 'Léa Bernard',
+    last_check: ago(d(1)),
+    dmx_universe: 1,
+    dmx_address: 101,
+    dmx_channels: 1,
     updated_at: ago(d(1)),
-    deleted_at: null,
-  },
-  {
+  }),
+  equipment({
     id: 'equip-006',
+    module: 'stage',
     name: 'Praticable 2m×1m H60',
-    category: 'PLATEAU',
+    kind: 'set',
+    status: 'repair',
     qr_code: 'QR-PLAT-001',
     location: 'Zone scène principale',
-    status: 'EN_REPARATION',
-    responsible_name: null,
-    last_check_at: ago(d(7)),
+    last_check: ago(d(7)),
     notes: 'Verrou de sécurité cassé — ne pas utiliser',
     updated_at: ago(h(12)),
-    deleted_at: null,
-  },
-  {
+  }),
+  equipment({
     id: 'equip-007',
+    module: 'stage',
     name: 'Harnais sécurité SALA DeltaPlus',
-    category: 'SECURITE',
+    kind: 'safety',
+    status: 'ok',
     qr_code: 'QR-SECU-001',
     location: 'Local technique',
-    status: 'OK',
-    responsible_name: 'Paul Moreau',
-    last_check_at: ago(d(14)),
+    responsible_person: 'Paul Moreau',
+    last_check: ago(d(14)),
     notes: 'Prochain contrôle dans 6 mois',
     updated_at: ago(d(14)),
-    deleted_at: null,
-  },
-  {
+  }),
+  equipment({
     id: 'equip-008',
+    module: 'stage',
     name: 'Moteur chaîne Verlinde D8+ 500kg',
-    category: 'ACCROCHE',
+    kind: 'rigging',
+    status: 'to-check',
     qr_code: 'QR-ACCROCHE-001',
     location: 'Gril',
-    status: 'A_VERIFIER',
-    responsible_name: 'Paul Moreau',
-    last_check_at: ago(d(30)),
+    responsible_person: 'Paul Moreau',
+    last_check: ago(d(30)),
     notes: 'Révision annuelle dépassée',
     updated_at: ago(d(30)),
-    deleted_at: null,
-  },
+  }),
 ];
 
 const INCIDENTS: Incident[] = [
-  {
+  incident({
     id: 'inc-001',
+    module: 'lighting',
     equipment_id: 'equip-004',
     title: 'Lyre BMFL — moteur pan bloqué',
-    severity: 'ELEVEE',
-    status: 'IN_PROGRESS',
+    severity: 'high',
+    status: 'in-progress',
     description:
       'La lyre Robe BMFL Spot (gril, position 3) ne répond plus sur le pan. ' +
       'Le moteur semble mécaniquement bloqué. Maintien en sécurité, hors patch.',
-    created_by: 'Sophie Lemaire',
+    reported_by: 'Sophie Lemaire',
     created_at: ago(h(6)),
     updated_at: ago(h(5)),
-    deleted_at: null,
-  },
-  {
+  }),
+  incident({
     id: 'inc-002',
+    module: 'stage',
     equipment_id: 'equip-006',
     title: 'Praticable — verrou de sécurité cassé',
-    severity: 'ELEVEE',
-    status: 'OPEN',
+    severity: 'critical',
+    status: 'open',
     description:
       'Le verrou de liaison du praticable 2m×1m H60 est cassé. ' +
       'Risque de désolidarisation en charge. Zone condamnée.',
-    created_by: 'Paul Moreau',
+    reported_by: 'Paul Moreau',
     created_at: ago(h(12)),
-    updated_at: ago(h(12)),
-    deleted_at: null,
-  },
-  {
+  }),
+  incident({
     id: 'inc-003',
+    module: 'lighting',
     equipment_id: 'equip-003',
     title: 'Console GrandMA3 — patch DMX perdu',
-    severity: 'MOYENNE',
-    status: 'OPEN',
+    severity: 'medium',
+    status: 'open',
     description:
       'Après coupure secteur, le patch DMX de la console a été réinitialisé. ' +
       'Récupération du fichier de show en cours.',
-    created_by: 'Sophie Lemaire',
+    reported_by: 'Sophie Lemaire',
     created_at: ago(d(5)),
-    updated_at: ago(d(5)),
-    deleted_at: null,
-  },
+  }),
 ];
 
 // ─────────────────────────────────────────────
@@ -190,19 +239,29 @@ export async function seedIfEmpty(): Promise<void> {
     for (const eq of EQUIPMENT) {
       await txn.runAsync(
         `INSERT INTO equipment
-           (id, name, category, qr_code, location, status,
-            responsible_name, last_check_at, notes, updated_at, deleted_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           (id, project_id, module, name, kind, qr_code, status, location, zone,
+            responsible_person, last_check, available_from, available_to,
+            dmx_universe, dmx_address, dmx_channels, notes, created_at, updated_at, deleted_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           eq.id,
+          eq.project_id,
+          eq.module,
           eq.name,
-          eq.category,
+          eq.kind,
           eq.qr_code,
-          eq.location,
           eq.status,
-          eq.responsible_name,
-          eq.last_check_at,
+          eq.location,
+          eq.zone,
+          eq.responsible_person,
+          eq.last_check,
+          eq.available_from,
+          eq.available_to,
+          eq.dmx_universe,
+          eq.dmx_address,
+          eq.dmx_channels,
           eq.notes,
+          eq.created_at,
           eq.updated_at,
           eq.deleted_at,
         ],
@@ -212,17 +271,23 @@ export async function seedIfEmpty(): Promise<void> {
     for (const inc of INCIDENTS) {
       await txn.runAsync(
         `INSERT INTO incidents
-           (id, equipment_id, title, severity, status,
-            description, created_by, created_at, updated_at, deleted_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           (id, project_id, module, title, description, severity, status, equipment_id, date,
+            reported_by, resolved_at, resolution_notes, images, created_at, updated_at, deleted_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           inc.id,
-          inc.equipment_id,
+          inc.project_id,
+          inc.module,
           inc.title,
+          inc.description,
           inc.severity,
           inc.status,
-          inc.description,
-          inc.created_by,
+          inc.equipment_id,
+          inc.date,
+          inc.reported_by,
+          inc.resolved_at,
+          inc.resolution_notes,
+          JSON.stringify(inc.images),
           inc.created_at,
           inc.updated_at,
           inc.deleted_at,

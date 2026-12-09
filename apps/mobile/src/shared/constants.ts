@@ -14,6 +14,13 @@ export const API_BASE_URL: string = (
 export const HTTP_TIMEOUT_MS = 15_000;
 
 // ─────────────────────────────────────────────
+// Data
+// ─────────────────────────────────────────────
+
+/** Every local equipment and incident belongs to this project until project selection exists. */
+export const DEMO_PROJECT_ID = 'demo-project';
+
+// ─────────────────────────────────────────────
 // Sync
 // ─────────────────────────────────────────────
 

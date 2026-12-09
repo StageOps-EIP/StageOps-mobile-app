@@ -13,6 +13,7 @@ type Props = TabScreenProps<'IncidentCreate'>;
 export function IncidentCreateScreen({ route, navigation }: Props) {
   const insets = useSafeAreaInsets();
   const prefillEquipmentId = route.params?.equipmentId ?? '';
+  const prefillModule = route.params?.module;
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,8 +52,11 @@ export function IncidentCreateScreen({ route, navigation }: Props) {
         <Text style={styles.title}>Déclarer un incident</Text>
       </View>
 
+      {/* The tab stays mounted: a new prefill (another equipment) restarts the form. */}
       <IncidentForm
+        key={`${prefillEquipmentId}:${prefillModule ?? ''}`}
         initialEquipmentId={prefillEquipmentId}
+        initialModule={prefillModule}
         submitting={submitting}
         error={error}
         onSubmit={handleSubmit}

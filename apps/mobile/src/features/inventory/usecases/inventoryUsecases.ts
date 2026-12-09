@@ -8,7 +8,7 @@ import { enqueue } from '@infra/db/repos/outboxRepo';
 import { getDeviceId } from '@infra/sync/device';
 import { maybeSync } from '@infra/sync/syncEngine';
 import { uuid } from '@shared/ids';
-import type { Equipment, EquipmentStatus, EquipmentCategory } from '@shared/types';
+import type { Equipment, EquipmentStatus, Module } from '@shared/types';
 
 // ─────────────────────────────────────────────
 // Filter types
@@ -19,13 +19,13 @@ export type { EquipmentFilter };
 export interface InventoryFilter {
   search: string;
   status: EquipmentStatus | null;
-  category: EquipmentCategory | null;
+  module: Module | null;
 }
 
 export const EMPTY_FILTER: InventoryFilter = {
   search: '',
   status: null,
-  category: null,
+  module: null,
 };
 
 // ─────────────────────────────────────────────
@@ -40,7 +40,7 @@ export async function getFilteredEquipment(filter: InventoryFilter): Promise<Equ
   return listEquipment({
     search: filter.search || undefined,
     status: filter.status ?? undefined,
-    category: filter.category ?? undefined,
+    module: filter.module ?? undefined,
   });
 }
 

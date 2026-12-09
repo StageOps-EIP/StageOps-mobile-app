@@ -18,6 +18,7 @@ import {
   fetchEquipmentById,
   updateEquipmentStatus,
 } from '@features/inventory/usecases/inventoryUsecases';
+import { KIND_LABEL, MODULE_LABEL } from '@shared/labels';
 import type { Equipment, EquipmentStatus } from '@shared/types';
 
 // ─────────────────────────────────────────────
@@ -30,10 +31,10 @@ const STATUS_OPTIONS: {
   color: string;
   bg: string;
 }[] = [
-  { value: 'OK', label: 'OK', color: '#86efac', bg: '#14532d' },
-  { value: 'A_VERIFIER', label: 'À vérifier', color: '#fcd34d', bg: '#451a03' },
-  { value: 'HS', label: 'Hors service', color: '#fca5a5', bg: '#450a0a' },
-  { value: 'EN_REPARATION', label: 'En réparation', color: '#7dd3fc', bg: '#0c2240' },
+  { value: 'ok', label: 'OK', color: '#86efac', bg: '#14532d' },
+  { value: 'to-check', label: 'À vérifier', color: '#fcd34d', bg: '#451a03' },
+  { value: 'hs', label: 'Hors service', color: '#fca5a5', bg: '#450a0a' },
+  { value: 'repair', label: 'En réparation', color: '#7dd3fc', bg: '#0c2240' },
 ];
 
 function getStatusMeta(s: EquipmentStatus) {
@@ -239,7 +240,7 @@ export function EquipmentDetailsScreen({ route, navigation }: Props) {
   const handleReportIncident = () => {
     navigation.navigate('Tabs', {
       screen: 'IncidentCreate',
-      params: { equipmentId },
+      params: { equipmentId, module: equipment?.module },
     } as never);
   };
 
@@ -284,13 +285,15 @@ export function EquipmentDetailsScreen({ route, navigation }: Props) {
 
         {/* Fields */}
         <View style={screenStyles.card}>
-          <Field label="Localisation" value={equipment.location} />
-          <Field label="Catégorie" value={equipment.category} />
-          <Field label="QR Code" value={equipment.qr_code} />
-          {equipment.responsible_name && (
-            <Field label="Responsable" value={equipment.responsible_name} />
-          )}
-          {equipment.notes && <Field label="Notes" value={equipment.notes} />}
+          {equipment.location ? <Field label="Localisation" value={equipment.location} /> : null}
+          {equipment.zone ? <Field label="Zone" value={equipment.zone} /> : null}
+          <Field label="Module" value={MODULE_LABEL[equipment.module]} />
+          <Field label="Type" value={KIND_LABEL[equipment.kind]} />
+          {equipment.qr_code ? <Field label="QR Code" value={equipment.qr_code} /> : null}
+          {equipment.responsible_person ? (
+            <Field label="Responsable" value={equipment.responsible_person} />
+          ) : null}
+          {equipment.notes ? <Field label="Notes" value={equipment.notes} /> : null}
         </View>
 
         {/* Save error */}

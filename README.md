@@ -11,7 +11,7 @@ Stockage : le prototype du MVP stocke ses données dans SQLite (`expo-sqlite`) a
 ## Fonctionnalités
 
 - **Tableau de bord** : chiffres clés de l'inventaire et des incidents, derniers incidents.
-- **Inventaire** : liste du matériel avec recherche et filtres (état, catégorie), fiche d'un
+- **Inventaire** : liste du matériel avec recherche et filtres (état, module), fiche d'un
   équipement, changement de son état.
 - **Incidents** : déclaration d'un incident, éventuellement lié à un équipement.
 - **Synchronisation** : état de la synchronisation, file des modifications en attente,

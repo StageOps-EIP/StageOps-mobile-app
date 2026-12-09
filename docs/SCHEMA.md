@@ -11,14 +11,27 @@ L'organisation du code et des deux architectures est décrite dans
 
 ## Base actuelle (prototype SQLite)
 
-Le schéma est défini dans `apps/mobile/src/infra/db/schema.ts`. Version actuelle : **1**
+Le schéma est défini dans `apps/mobile/src/infra/db/schema.ts`. Version actuelle : **4**
 (`SCHEMA_VERSION`). La version appliquée sur le téléphone est stockée dans `sync_state` (clé
 `schema_version`) ; `migrate()` (`src/infra/db/migrations.ts`) applique les versions manquantes
 à chaque démarrage. Pour ajouter une version : [`RUNBOOK.md`](RUNBOOK.md#ajouter-une-migration-sqlite).
 
+Historique des versions :
+
+- **Version 1** : premier schéma du prototype, avec des valeurs en français (`LUMIERE`, `HS`,
+  `FAIBLE`…).
+- **Versions 2 et 3** : réservées. Elles ont été utilisées par l'ancienne version de l'app
+  (scène 2D, avant la réinitialisation de `main`) et existent peut-être encore sur des
+  téléphones. Elles n'ajoutaient qu'une table `scene_equipment`, qui n'est plus utilisée.
+- **Version 4** : le matériel et les incidents reprennent les champs et les valeurs du backend.
+  Les données déjà présentes sur le téléphone sont converties (règles dans
+  [`DECISIONS.md`](DECISIONS.md#conversion-des-données-du-prototype-vers-le-modèle-du-backend)).
+
 Conventions :
 
-- Dates en `INTEGER`, en millisecondes depuis le 1er janvier 1970 (epoch ms).
+- Dates et heures en `INTEGER`, en millisecondes depuis le 1er janvier 1970 (epoch ms).
+- Jours sans heure (date d'un incident, disponibilité d'un équipement) en `TEXT`, au format
+  année-mois-jour (`2026-12-08`), comme dans le backend.
 - Suppression logique : une ligne supprimée garde ses données et reçoit une date dans
   `deleted_at`.
 - Identifiants générés sur le téléphone (UUID v4) : une fiche créée hors ligne a déjà son
@@ -31,14 +44,23 @@ Conventions :
 | Colonne | Type | Contraintes | Description |
 |---|---|---|---|
 | `id` | TEXT | clé primaire | Identifiant de l'équipement. |
+| `project_id` | TEXT | obligatoire | Projet de l'équipement. |
+| `module` | TEXT | obligatoire | `lighting`, `audio` ou `stage`. |
 | `name` | TEXT | obligatoire | Nom de l'équipement. |
-| `category` | TEXT | obligatoire | `SON`, `LUMIERE`, `VIDEO`, `PLATEAU`, `SECURITE` ou `ACCROCHE`. |
-| `qr_code` | TEXT | obligatoire, unique | Code du QR code collé sur l'équipement. |
-| `location` | TEXT | obligatoire | Emplacement. |
-| `status` | TEXT | obligatoire, défaut `OK` | `OK`, `A_VERIFIER`, `HS` ou `EN_REPARATION`. |
-| `responsible_name` | TEXT | | Personne responsable. |
-| `last_check_at` | INTEGER | | Date de la dernière vérification. |
+| `kind` | TEXT | obligatoire | Type d'appareil, selon le module (voir le modèle cible). |
+| `qr_code` | TEXT | | Code du QR code collé sur l'équipement. |
+| `status` | TEXT | obligatoire, défaut `ok` | `ok`, `to-check`, `hs` ou `repair`. |
+| `location` | TEXT | | Emplacement. |
+| `zone` | TEXT | | Zone. |
+| `responsible_person` | TEXT | | Personne responsable. |
+| `last_check` | INTEGER | | Date de la dernière vérification. |
+| `available_from` | TEXT | | Premier jour de disponibilité. |
+| `available_to` | TEXT | | Dernier jour de disponibilité. |
+| `dmx_universe` | INTEGER | | Lumière : univers DMX. |
+| `dmx_address` | INTEGER | | Lumière : adresse DMX de départ. |
+| `dmx_channels` | INTEGER | | Lumière : nombre de canaux DMX. |
 | `notes` | TEXT | | Remarques libres. |
+| `created_at` | INTEGER | obligatoire | Date de création. |
 | `updated_at` | INTEGER | obligatoire | Date de dernière modification. |
 | `deleted_at` | INTEGER | | Date de suppression logique. |
 
@@ -47,12 +69,18 @@ Conventions :
 | Colonne | Type | Contraintes | Description |
 |---|---|---|---|
 | `id` | TEXT | clé primaire | Identifiant de l'incident. |
-| `equipment_id` | TEXT | | Équipement concerné (facultatif, sans clé étrangère). |
+| `project_id` | TEXT | obligatoire | Projet de l'incident. |
+| `module` | TEXT | obligatoire | `lighting`, `audio` ou `stage`. |
 | `title` | TEXT | obligatoire | Résumé du problème. |
-| `severity` | TEXT | obligatoire, défaut `FAIBLE` | `FAIBLE`, `MOYENNE` ou `ELEVEE`. |
-| `status` | TEXT | obligatoire, défaut `OPEN` | `OPEN`, `IN_PROGRESS` ou `RESOLVED`. |
 | `description` | TEXT | | Détail du problème. |
-| `created_by` | TEXT | | Auteur (identifiant de l'appareil). |
+| `severity` | TEXT | obligatoire, défaut `low` | `low`, `medium`, `high` ou `critical`. |
+| `status` | TEXT | obligatoire, défaut `open` | `open`, `in-progress`, `resolved` ou `closed`. |
+| `equipment_id` | TEXT | | Équipement concerné (facultatif, sans clé étrangère). |
+| `date` | TEXT | obligatoire | Jour de l'incident (par défaut, le jour de sa déclaration). |
+| `reported_by` | TEXT | | Auteur (identifiant de l'appareil). |
+| `resolved_at` | INTEGER | | Date de résolution. |
+| `resolution_notes` | TEXT | | Ce qui a été fait pour régler le problème. |
+| `images` | TEXT | obligatoire, défaut `[]` | Liste des photos jointes, enregistrée en JSON. |
 | `created_at` | INTEGER | obligatoire | Date de création. |
 | `updated_at` | INTEGER | obligatoire | Date de dernière modification. |
 | `deleted_at` | INTEGER | | Date de suppression logique. |
@@ -89,10 +117,12 @@ synchronisation réussie).
 | Index | Table | Colonnes |
 |---|---|---|
 | `idx_equipment_status` | `equipment` | `status` |
-| `idx_equipment_category` | `equipment` | `category` |
+| `idx_equipment_module` | `equipment` | `module` |
+| `idx_equipment_project` | `equipment` | `project_id` |
 | `idx_equipment_updated` | `equipment` | `updated_at` |
 | `idx_incidents_status` | `incidents` | `status` |
 | `idx_incidents_equipment` | `incidents` | `equipment_id` |
+| `idx_incidents_project` | `incidents` | `project_id` |
 | `idx_outbox_status` | `outbox_events` | `status`, `created_at` |
 
 ## Modèle cible (PouchDB / CouchDB)
@@ -180,6 +210,7 @@ d'un projet, et peuvent mobiliser du matériel et des membres de l'équipe.
 | Emplacement (`location`) et zone (`zone`) | Où se trouve l'équipement. Facultatifs. |
 | Responsable (`responsible_person`) | Personne en charge de l'équipement. Facultatif. |
 | Dernière vérification (`last_check`) | Date du dernier contrôle. Facultatif. |
+| Disponibilité (`available_from`, `available_to`) | Premier et dernier jour où l'équipement est disponible pour le projet, dans la période du projet. Facultatif. |
 | Adressage DMX (`dmx_universe`, `dmx_address`, `dmx_channels`) | Lumière uniquement : univers, adresse de départ et nombre de canaux. Deux équipements d'un même projet ne peuvent pas occuper les mêmes adresses. |
 | Notes (`notes`) | Remarques libres. |
 | Création / dernière modification (`created_at`, `updated_at`) | Dates gérées par le serveur. |
@@ -205,12 +236,13 @@ mobile.
 | Champ | Description |
 |---|---|
 | Projet (`project_id`) | Le projet concerné. |
-| Module (`module`) | Lumière (`lighting`) ou son (`audio`) uniquement. |
+| Module (`module`) | Lumière (`lighting`), son (`audio`) ou plateau (`stage`). |
 | Titre (`title`) | Résumé du problème. |
 | Description (`description`) | Détail du problème. |
 | Gravité (`severity`) | Faible (`low`), moyenne (`medium`), élevée (`high`) ou critique (`critical`). |
 | Statut (`status`) | Ouvert (`open`), en cours (`in-progress`), résolu (`resolved`) ou clos (`closed`). |
 | Matériel associé (`equipment_id`) | L'équipement concerné. Facultatif. |
+| Jour (`date`) | Le jour de l'incident, dans la période du projet. Par défaut, le jour où il est déclaré. |
 | Signalé par (`reported_by`) | La personne qui a déclaré l'incident. |
 | Date de résolution (`resolved_at`) | Quand le problème a été réglé. |
 | Notes de résolution (`resolution_notes`) | Ce qui a été fait pour régler le problème. |
