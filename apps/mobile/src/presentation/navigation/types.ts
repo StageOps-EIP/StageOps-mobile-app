@@ -9,6 +9,7 @@ import type { Module } from '@shared/types';
 export type RootStackParamList = {
   Tabs: undefined;
   EquipmentDetails: { equipmentId: string };
+  PouchTrial: undefined; // PouchDB trial (#21), never merged
 };
 
 // ────────────────────────────────────────────────

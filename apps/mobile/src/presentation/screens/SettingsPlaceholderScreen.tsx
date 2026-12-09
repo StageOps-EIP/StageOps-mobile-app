@@ -1,10 +1,10 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TabScreenProps } from '@presentation/navigation/types';
 
 type Props = TabScreenProps<'Settings'>;
 
-export function SettingsPlaceholderScreen(_: Props) {
+export function SettingsPlaceholderScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -25,6 +25,16 @@ export function SettingsPlaceholderScreen(_: Props) {
         <Text style={styles.sectionTitle}>Mode</Text>
         <Text style={styles.sectionValue}>Offline-first</Text>
       </View>
+
+      {/* PouchDB trial (#21), never merged */}
+      <TouchableOpacity
+        style={styles.trialButton}
+        onPress={() => navigation.navigate('PouchTrial')}
+        accessibilityRole="button"
+        accessibilityLabel="Ouvrir l’essai PouchDB"
+      >
+        <Text style={styles.trialButtonText}>Essai PouchDB (#21)</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -43,4 +53,12 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 12, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 },
   sectionValue: { fontSize: 15, color: '#111827', fontWeight: '500', marginTop: 2 },
+  trialButton: {
+    marginTop: 16,
+    backgroundColor: '#0f172a',
+    borderRadius: 8,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  trialButtonText: { color: '#f8fafc', fontSize: 15, fontWeight: '600' },
 });
