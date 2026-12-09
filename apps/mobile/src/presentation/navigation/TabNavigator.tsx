@@ -2,11 +2,11 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 
 import type { TabParamList } from './types';
-import { DashboardScreen } from '@app/screens/DashboardScreen';
-import { InventoryScreen } from '@app/screens/InventoryScreen';
-import { IncidentCreateScreen } from '@app/screens/IncidentCreateScreen';
-import { SyncQueueScreen } from '@app/screens/SyncQueueScreen';
-import { SettingsPlaceholderScreen } from '@app/screens/SettingsPlaceholderScreen';
+import { DashboardScreen } from '@presentation/screens/DashboardScreen';
+import { InventoryScreen } from '@presentation/screens/InventoryScreen';
+import { IncidentCreateScreen } from '@presentation/screens/IncidentCreateScreen';
+import { SyncQueueScreen } from '@presentation/screens/SyncQueueScreen';
+import { SettingsPlaceholderScreen } from '@presentation/screens/SettingsPlaceholderScreen';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 

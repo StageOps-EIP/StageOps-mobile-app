@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { RootStackParamList } from './types';
 import { TabNavigator } from './TabNavigator';
-import { EquipmentDetailsScreen } from '@app/screens/EquipmentDetailsScreen';
+import { EquipmentDetailsScreen } from '@presentation/screens/EquipmentDetailsScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 

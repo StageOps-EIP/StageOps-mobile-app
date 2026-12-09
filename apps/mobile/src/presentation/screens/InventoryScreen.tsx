@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 
-import type { TabScreenProps } from '@app/navigation/types';
+import type { TabScreenProps } from '@presentation/navigation/types';
 import { SyncStatusBanner } from '@features/sync/ui/SyncStatusBanner';
 import { EquipmentFilters } from '@features/inventory/ui/EquipmentFilters';
 import { EquipmentList } from '@features/inventory/ui/EquipmentList';

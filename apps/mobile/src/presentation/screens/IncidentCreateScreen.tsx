@@ -3,7 +3,7 @@ import { View, Text, ScrollView, StyleSheet, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
-import type { TabScreenProps } from '@app/navigation/types';
+import type { TabScreenProps } from '@presentation/navigation/types';
 import { IncidentForm } from '@features/incidents/ui/IncidentForm';
 import { createIncident } from '@features/incidents/usecases/incidentUsecases';
 import type { CreateIncidentInput } from '@features/incidents/usecases/incidentUsecases';
