@@ -14,6 +14,10 @@ jest.mock('@infra/logging/log', () => ({
   log: { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() },
 }));
 
+// Without Babel's transform cache (CI), the first render transforms the React Native
+// modules it loads (Modal, FlatList, KeyboardAvoidingView…): about 7 s, above Jest's 5 s.
+jest.setTimeout(30_000);
+
 const mockList = jest.mocked(listEquipmentOptions);
 
 function equipment(id: string, name: string, module: Equipment['module']): Equipment {
