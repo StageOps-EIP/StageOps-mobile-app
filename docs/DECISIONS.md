@@ -108,6 +108,30 @@ remplace. Les procédures associées vivent dans `docs/RUNBOOK.md`.
 - **Raison** : le backend exige un projet sur chaque fiche ; le choix du projet viendra dans une
   autre issue.
 
+## Session de connexion gardée dans le stockage sécurisé du téléphone
+
+- **Date** : 2026-12-10
+- **Décision** : à la connexion, le serveur remet deux jetons. Le jeton de renouvellement
+  (valable 30 jours) et l'email sont rangés dans le stockage sécurisé du téléphone
+  (`expo-secure-store`), lisible seulement quand le téléphone est déverrouillé et jamais copié
+  sur un autre téléphone par une sauvegarde. Le jeton d'accès (valable 15 minutes) reste
+  uniquement en mémoire. Au démarrage, l'app rouvre la session enregistrée sans attendre le
+  serveur ; elle ne déconnecte l'utilisateur que si le serveur refuse la session. Les jetons
+  sont renouvelés une seule fois à la fois.
+- **Raison** : c'est ce que demande le backend, et l'app doit s'ouvrir sans réseau. Le
+  renouvellement se fait un par un car le serveur révoque toute la session si le même jeton de
+  renouvellement lui est envoyé deux fois.
+
+## Données du téléphone conservées à la déconnexion
+
+- **Date** : 2026-12-10
+- **Décision** : se déconnecter efface la session du téléphone, même sans réseau, puis la
+  révoque sur le serveur s'il est joignable. Les données enregistrées sur le téléphone sont
+  conservées.
+- **Raison** : les effacer ferait perdre les modifications pas encore envoyées au serveur. À
+  revoir lors de la migration vers PouchDB, quand chaque utilisateur ne recevra que les données
+  de son théâtre.
+
 ## Visualisation technique et notifications push hors périmètre de la phase 1
 
 - **Date** : 2026-12-02

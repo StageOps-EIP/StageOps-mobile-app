@@ -100,14 +100,14 @@ règles marquées *(prototype SQLite)* sont à remplacer lors de la migration ve
 
 - Pipeline strict : écrans (`src/presentation/`) → use-cases (`src/features/<domaine>/usecases/`) →
   infra (`src/infra/`) → base locale / HTTP.
-- **Un écran n'importe jamais les repositories, le moteur de sync ni le client HTTP**
-  (`@infra/db`, `@infra/sync`, `@infra/api`) : il passe par un use-case. Le logger
+- **Un écran n'importe jamais les repositories, le moteur de sync, le client HTTP ni la session**
+  (`@infra/db`, `@infra/sync`, `@infra/api`, `@infra/auth`) : il passe par un use-case. Le logger
   (`@infra/logging`) est importable partout. `src/shared/` est importable par toutes les couches
   et n'importe rien d'autre.
 - Seule exception autorisée : `src/presentation/AppProviders.tsx`, qui ouvre la base, applique les
   migrations et insère les données de démo au démarrage, avant d'afficher le premier écran.
-- `src/features/` est organisé **par domaine métier** (`dashboard`, `incidents`, `inventory`,
-  `sync`), chacun avec `usecases/` et `ui/`. Un nouveau domaine suit ce gabarit.
+- `src/features/` est organisé **par domaine métier** (`auth`, `dashboard`, `incidents`,
+  `inventory`, `sync`), chacun avec `usecases/` et `ui/`. Un nouveau domaine suit ce gabarit.
 - Composants réutilisables sans logique métier : `src/shared/ui/`. Aucun accès aux données dedans.
 - *(prototype SQLite)* Le moteur de sync (`src/infra/sync/syncEngine.ts`) est le seul à appeler `syncApi`. Le reste de
   l'app déclenche une sync uniquement via `maybeSync()` (garde hors ligne + verrou intégrés) ;

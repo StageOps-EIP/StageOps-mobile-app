@@ -31,8 +31,8 @@ Le code vit dans `apps/mobile/src/`, rangé en couches :
 
 Chaque couche n'utilise que la couche juste en dessous : écrans → logique métier → technique.
 
-- Un écran n'importe jamais les repositories, le moteur de sync ni le client HTTP (`@infra/db`,
-  `@infra/sync`, `@infra/api`) : il passe par un use-case.
+- Un écran n'importe jamais les repositories, le moteur de sync, le client HTTP ni la session
+  (`@infra/db`, `@infra/sync`, `@infra/api`, `@infra/auth`) : il passe par un use-case.
 - Le logger (`@infra/logging`) est importable partout.
 - `src/shared/` est importable par toutes les couches et n'importe rien d'autre.
 - Seule exception autorisée : `src/presentation/AppProviders.tsx`, qui ouvre la base, applique les
@@ -46,6 +46,7 @@ Ainsi, les écrans restent simples et la logique peut être testée seule.
 
 | Domaine (`src/features/`) | Ce que le technicien peut faire |
 |---|---|
+| `auth` | Se connecter avec son email et son mot de passe, rester connecté, se déconnecter. |
 | `dashboard` | Voir les chiffres clés de l'inventaire et des incidents, et les derniers incidents. |
 | `inventory` | Consulter l'inventaire, filtrer le matériel, voir la fiche d'un équipement et changer son état. |
 | `incidents` | Déclarer un incident, éventuellement lié à un équipement. |
