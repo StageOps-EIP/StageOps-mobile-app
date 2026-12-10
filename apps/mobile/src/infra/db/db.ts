@@ -17,9 +17,20 @@ let _db: SQLite.SQLiteDatabase | null = null;
 export async function openDatabase(): Promise<SQLite.SQLiteDatabase> {
   if (_db) return _db;
   log.info(TAG, `Opening database: ${DB_NAME}`);
-  _db = await SQLite.openDatabaseAsync(DB_NAME);
-  // Enable WAL mode for better concurrent read performance
-  await _db.execAsync('PRAGMA journal_mode = WAL;');
+  const db = await SQLite.openDatabaseAsync(DB_NAME);
+  try {
+    // Enable WAL mode for better concurrent read performance
+    await db.execAsync('PRAGMA journal_mode = WAL;');
+  } catch (err) {
+    // Keep nothing half-initialised: a retry at startup must open the database again.
+    try {
+      await db.closeAsync();
+    } catch (closeErr) {
+      log.warn(TAG, 'Could not close the database after a failed setup', closeErr);
+    }
+    throw err;
+  }
+  _db = db;
   log.info(TAG, 'Database ready');
   return _db;
 }
