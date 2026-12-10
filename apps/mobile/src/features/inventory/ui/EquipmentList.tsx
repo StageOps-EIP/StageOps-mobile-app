@@ -132,7 +132,27 @@ const rowStyles = StyleSheet.create({
 interface Props {
   items: Equipment[];
   loading: boolean;
+  /** Message of a failed load: replaces the list, never shown as an empty result. */
+  error: string | null;
+  onRetry: () => void;
   onPress: (id: string) => void;
+}
+
+function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <View style={emptyStyles.wrapper}>
+      <Ionicons name="alert-circle-outline" size={40} color="#f87171" />
+      <Text style={emptyStyles.errorText}>{message}</Text>
+      <TouchableOpacity
+        style={emptyStyles.retry}
+        onPress={onRetry}
+        accessibilityRole="button"
+        accessibilityLabel="Réessayer de charger l'inventaire"
+      >
+        <Text style={emptyStyles.retryText}>Réessayer</Text>
+      </TouchableOpacity>
+    </View>
+  );
 }
 
 function EmptyState({ loading }: { loading: boolean }) {
@@ -148,15 +168,28 @@ function EmptyState({ loading }: { loading: boolean }) {
 const emptyStyles = StyleSheet.create({
   wrapper: { alignItems: 'center', paddingTop: 60, gap: 12 },
   text: { fontSize: 14, color: '#475569' },
+  errorText: { fontSize: 14, color: '#f87171', textAlign: 'center' },
+  retry: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  retryText: { color: '#e2e8f0', fontWeight: '600', fontSize: 14 },
 });
 
 function renderItem(info: ListRenderItemInfo<Equipment>, onPress: (id: string) => void) {
   return <EquipmentRow item={info.item} onPress={onPress} />;
 }
 
-export function EquipmentList({ items, loading, onPress }: Props) {
+export function EquipmentList({ items, loading, error, onRetry, onPress }: Props) {
   if (loading) {
     return <ActivityIndicator color="#38bdf8" size="large" style={{ marginTop: 60 }} />;
+  }
+
+  if (error) {
+    return <ErrorState message={error} onRetry={onRetry} />;
   }
 
   return (

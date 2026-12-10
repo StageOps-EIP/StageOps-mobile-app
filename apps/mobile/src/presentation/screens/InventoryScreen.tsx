@@ -12,7 +12,10 @@ import {
   EMPTY_FILTER,
   type InventoryFilter,
 } from '@features/inventory/usecases/inventoryUsecases';
+import { log } from '@infra/logging/log';
 import type { Equipment } from '@shared/types';
+
+export const INVENTORY_LOAD_ERROR = "Impossible de charger l'inventaire.";
 
 type Props = TabScreenProps<'Inventory'>;
 
@@ -22,13 +25,19 @@ export function InventoryScreen({ navigation }: Props) {
   const [filter, setFilter] = useState<InventoryFilter>(EMPTY_FILTER);
   const [items, setItems] = useState<Equipment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   // Reload whenever the filter changes or the tab regains focus
   const load = useCallback((f: InventoryFilter) => {
     setLoading(true);
+    setError(null);
     getFilteredEquipment(f)
       .then(setItems)
-      .catch(() => setItems([]))
+      .catch((err: unknown) => {
+        // A failure must not look like an empty inventory.
+        log.warn('Inventory', 'Could not load the inventory', err);
+        setError(INVENTORY_LOAD_ERROR);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -55,7 +64,11 @@ export function InventoryScreen({ navigation }: Props) {
       <View style={styles.header}>
         <Text style={styles.title}>Inventaire</Text>
         <Text style={styles.count}>
-          {loading ? '…' : `${items.length} équipement${items.length !== 1 ? 's' : ''}`}
+          {loading
+            ? '…'
+            : error
+              ? '—'
+              : `${items.length} équipement${items.length !== 1 ? 's' : ''}`}
         </Text>
       </View>
 
@@ -64,7 +77,13 @@ export function InventoryScreen({ navigation }: Props) {
       </View>
 
       <View style={styles.listWrapper}>
-        <EquipmentList items={items} loading={loading} onPress={handlePress} />
+        <EquipmentList
+          items={items}
+          loading={loading}
+          error={error}
+          onRetry={() => load(filter)}
+          onPress={handlePress}
+        />
       </View>
     </View>
   );
