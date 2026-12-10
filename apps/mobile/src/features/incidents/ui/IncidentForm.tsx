@@ -8,8 +8,9 @@ import {
 } from 'react-native';
 import { useState } from 'react';
 import { MODULE_LABEL } from '@shared/labels';
-import type { IncidentSeverity, Module } from '@shared/types';
+import type { Equipment, IncidentSeverity, Module } from '@shared/types';
 import type { CreateIncidentInput } from '../usecases/incidentUsecases';
+import { EquipmentPicker } from './EquipmentPicker';
 
 // ─────────────────────────────────────────────
 // Chip options
@@ -111,11 +112,17 @@ export function IncidentForm({
   onSubmit,
 }: Props) {
   const [form, setForm] = useState<IncidentFormState>(EMPTY_FORM);
-  const [equipmentId, setEquipmentId] = useState(initialEquipmentId ?? '');
+  // The screen remounts the form (key) on each new prefill and after a successful submit.
+  const [equipmentId, setEquipmentId] = useState<string | null>(initialEquipmentId || null);
   const [module, setModule] = useState<Module>(initialModule ?? 'lighting');
 
   const set = <K extends keyof IncidentFormState>(key: K, value: IncidentFormState[K]) =>
     setForm(prev => ({ ...prev, [key]: value }));
+
+  const handleEquipmentSelect = (equipment: Equipment | null) => {
+    setEquipmentId(equipment?.id ?? null);
+    if (equipment) setModule(equipment.module);
+  };
 
   const canSubmit = form.title.trim().length > 0 && !submitting;
 
@@ -126,7 +133,7 @@ export function IncidentForm({
       module,
       severity: form.severity,
       description: form.description,
-      equipment_id: equipmentId.trim() || undefined,
+      equipment_id: equipmentId ?? undefined,
     });
   };
 
@@ -134,15 +141,10 @@ export function IncidentForm({
     <View style={styles.wrapper}>
       {/* Equipment field */}
       <Text style={styles.label}>Équipement concerné</Text>
-      <TextInput
-        style={styles.input}
-        value={equipmentId}
-        onChangeText={setEquipmentId}
-        placeholder="ID équipement (optionnel)"
-        placeholderTextColor="#475569"
-        autoCorrect={false}
-        autoCapitalize="none"
-        editable={!submitting}
+      <EquipmentPicker
+        selectedId={equipmentId}
+        disabled={submitting}
+        onSelect={handleEquipmentSelect}
       />
 
       {/* Title */}
@@ -153,6 +155,7 @@ export function IncidentForm({
         onChangeText={v => set('title', v)}
         placeholder="Ex : Console lumière HS"
         placeholderTextColor="#475569"
+        accessibilityLabel="Titre de l'incident"
         returnKeyType="next"
         editable={!submitting}
       />
@@ -183,6 +186,7 @@ export function IncidentForm({
         onChangeText={v => set('description', v)}
         placeholder="Détail de l'incident…"
         placeholderTextColor="#475569"
+        accessibilityLabel="Description de l'incident"
         multiline
         numberOfLines={4}
         textAlignVertical="top"
@@ -198,6 +202,9 @@ export function IncidentForm({
         onPress={handleSubmit}
         disabled={!canSubmit}
         activeOpacity={0.8}
+        accessibilityRole="button"
+        accessibilityLabel="Enregistrer l'incident"
+        accessibilityState={{ disabled: !canSubmit, busy: submitting }}
       >
         {submitting ? (
           <ActivityIndicator color="#0f172a" size="small" />

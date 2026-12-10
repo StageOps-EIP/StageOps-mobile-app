@@ -161,14 +161,11 @@ export function DashboardScreen({ navigation }: Props) {
 
         {/* Quick actions */}
         <View style={styles.actions}>
-          <TouchableOpacity style={[styles.actionBtn, styles.actionBtnSecondary]}>
-            <Ionicons name="qr-code-outline" size={18} color="#e2e8f0" />
-            <Text style={styles.actionBtnText}>Scanner QR</Text>
-          </TouchableOpacity>
-
           <TouchableOpacity
             style={[styles.actionBtn, styles.actionBtnPrimary]}
             onPress={navigateToIncidentCreate}
+            accessibilityRole="button"
+            accessibilityLabel="Créer un incident"
           >
             <Ionicons name="add-circle-outline" size={18} color="#0f172a" />
             <Text style={[styles.actionBtnText, styles.actionBtnTextDark]}>Créer incident</Text>
@@ -240,11 +237,6 @@ const styles = StyleSheet.create({
   },
   actionBtnPrimary: {
     backgroundColor: '#38bdf8',
-  },
-  actionBtnSecondary: {
-    backgroundColor: '#1e293b',
-    borderWidth: 1,
-    borderColor: '#334155',
   },
   actionBtnText: {
     fontSize: 14,

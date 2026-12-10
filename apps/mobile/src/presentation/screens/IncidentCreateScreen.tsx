@@ -12,9 +12,12 @@ type Props = TabScreenProps<'IncidentCreate'>;
 
 export function IncidentCreateScreen({ route, navigation }: Props) {
   const insets = useSafeAreaInsets();
-  const prefillEquipmentId = route.params?.equipmentId ?? '';
+  const prefillEquipmentId = route.params?.equipmentId;
   const prefillModule = route.params?.module;
+  const openedAt = route.params?.openedAt;
 
+  // Bumped after a successful submit to remount (empty) the form.
+  const [resetCount, setResetCount] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,6 +26,9 @@ export function IncidentCreateScreen({ route, navigation }: Props) {
     setError(null);
     try {
       await createIncident(input);
+      // The tab stays mounted: drop the prefill and start a blank form for next time.
+      navigation.setParams({ equipmentId: undefined, module: undefined, openedAt: undefined });
+      setResetCount(c => c + 1);
       // Navigate to Dashboard and show a success alert
       navigation.navigate('Dashboard');
       // Slight delay so navigation completes before alert appears
@@ -52,9 +58,10 @@ export function IncidentCreateScreen({ route, navigation }: Props) {
         <Text style={styles.title}>Déclarer un incident</Text>
       </View>
 
-      {/* The tab stays mounted: a new prefill (another equipment) restarts the form. */}
+      {/* The tab stays mounted: each opening from an equipment sheet (new openedAt)
+          and each successful submit (new resetCount) restarts the form. */}
       <IncidentForm
-        key={`${prefillEquipmentId}:${prefillModule ?? ''}`}
+        key={`${resetCount}:${prefillEquipmentId ?? ''}:${prefillModule ?? ''}:${openedAt ?? ''}`}
         initialEquipmentId={prefillEquipmentId}
         initialModule={prefillModule}
         submitting={submitting}
