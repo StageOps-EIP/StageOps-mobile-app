@@ -7,6 +7,8 @@ import type { Module } from '@shared/types';
 // Root Stack
 // ────────────────────────────────────────────────
 export type RootStackParamList = {
+  /** Shown alone while signed out. */
+  Login: undefined;
   Tabs: NavigatorScreenParams<TabParamList> | undefined;
   EquipmentDetails: { equipmentId: string };
 };

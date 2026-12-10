@@ -7,7 +7,7 @@
  * No trailing slash.
  */
 export const API_BASE_URL: string = (
-  process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8080'
+  process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000'
 ).replace(/\/$/, '');
 
 /** Default request timeout (ms). */

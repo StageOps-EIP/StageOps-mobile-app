@@ -137,3 +137,15 @@ export interface SyncPullResponse {
   next_cursor: string;
   changes: SyncChange[];
 }
+
+// ─────────────────────────────────────────────
+// Auth API contracts (backend /api/auth)
+// ─────────────────────────────────────────────
+
+/** Returned by /api/auth/login and /api/auth/refresh. Only the fields the app uses. */
+export interface TokenPair {
+  /** Short-lived (15 min) token sent in the Authorization header. Kept in memory only. */
+  access_token: string;
+  /** Long-lived (30 days), single-use token exchanged for a new pair. Kept in secure storage. */
+  refresh_token: string;
+}

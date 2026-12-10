@@ -4,6 +4,7 @@ import { openDatabase } from '@infra/db/db';
 import { migrate } from '@infra/db/migrations';
 import { seedIfEmpty } from '@infra/db/seed';
 import { log } from '@infra/logging/log';
+import { restoreSession } from '@features/auth/usecases/authUsecases';
 
 const TAG = 'AppProviders';
 
@@ -13,8 +14,8 @@ interface Props {
 
 /**
  * Wraps the entire app tree.
- * Initialises the SQLite database and runs migrations before rendering children.
- * Shows a loading indicator until the DB is ready.
+ * Initialises the SQLite database, runs migrations and reopens the saved session
+ * before rendering children. Shows a loading indicator until then.
  */
 export function AppProviders({ children }: Props) {
   const [ready, setReady] = useState(false);
@@ -27,6 +28,7 @@ export function AppProviders({ children }: Props) {
         await openDatabase();
         await migrate();
         await seedIfEmpty();
+        await restoreSession();
         if (!cancelled) setReady(true);
       } catch (err) {
         log.error(TAG, 'DB init failed', err);

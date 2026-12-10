@@ -47,6 +47,39 @@ npx expo-doctor
 
 - En dernier recours, passer par un tunnel : `npx expo start --tunnel`.
 
+## Se connecter au backend local depuis un téléphone
+
+Pour tester la connexion, l'app a besoin de l'API StageOps. On la lance sur son PC en suivant
+le README du dépôt `StageOps-backend` (partie « Démarrage local »), avec deux différences :
+
+1. Dans `docker-compose.dev.yml` (fichier propre à chaque poste, ignoré par git), publier l'API
+   sur le réseau local pour que le téléphone puisse la joindre : `"3000:3000"` au lieu de
+   `"127.0.0.1:3000:3000"`. L'API est alors visible par tout le réseau : à éviter sur un réseau
+   public.
+2. Garder `BOOTSTRAP_ADMIN_EMAIL` et `BOOTSTRAP_ADMIN_PASSWORD` dans le `.env` du backend : ce
+   compte sert de compte de test.
+
+Ouvrir ensuite le port 3000 du PC au réseau local :
+
+- Windows (PowerShell administrateur) :
+
+  ```powershell
+  New-NetFirewallRule -DisplayName "StageOps API 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -RemoteAddress LocalSubnet -Action Allow
+  ```
+
+- Fedora : `sudo firewall-cmd --add-port=3000/tcp` (pour la session en cours).
+
+Dans `apps/mobile/.env`, indiquer l'adresse IP du PC (`ipconfig` sous Windows, `ip a` sous
+Linux), puis relancer Metro avec `npx expo start -c` :
+
+```dotenv
+EXPO_PUBLIC_API_URL=http://192.168.0.10:3000
+```
+
+L'onglet Réglages de l'app affiche l'adresse utilisée. Si la connexion répond « Serveur
+injoignable », ouvrir `http://<ip-du-pc>:3000/api/health/live` dans le navigateur du téléphone :
+la page doit afficher `{"status":"ok"}`.
+
 ## Ajouter une migration SQLite
 
 Règles du prototype SQLite, à remplacer lors de la migration vers PouchDB (cf. `docs/DECISIONS.md`).
