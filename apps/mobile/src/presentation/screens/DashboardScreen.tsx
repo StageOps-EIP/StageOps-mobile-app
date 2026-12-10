@@ -176,9 +176,10 @@ export function DashboardScreen({ navigation }: Props) {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Incidents récents (24 h)</Text>
 
+          {/* On failure, the error above is the only message: never "no incident". */}
           {loading ? (
             <ActivityIndicator color="#f97316" style={{ marginTop: 16 }} />
-          ) : recent.length === 0 ? (
+          ) : error ? null : recent.length === 0 ? (
             <Text style={styles.emptyText}>Aucun incident ces dernières 24 h</Text>
           ) : (
             recent.map(inc => <IncidentRow key={inc.id} incident={inc} />)

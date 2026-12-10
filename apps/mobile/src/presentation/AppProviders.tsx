@@ -5,6 +5,7 @@ import { migrate } from '@infra/db/migrations';
 import { seedIfEmpty } from '@infra/db/seed';
 import { log } from '@infra/logging/log';
 import { restoreSession, revalidateSession } from '@features/auth/usecases/authUsecases';
+import { StartupErrorScreen } from './StartupErrorScreen';
 
 const TAG = 'AppProviders';
 
@@ -15,10 +16,14 @@ interface Props {
 /**
  * Wraps the entire app tree.
  * Initialises the SQLite database, runs migrations and reopens the saved session
- * before rendering children. Shows a loading indicator until then.
+ * before rendering children. Shows a loading indicator until then, and an error screen with
+ * a retry button if one of these steps fails.
  */
 export function AppProviders({ children }: Props) {
-  const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
+  // Bumped by "Réessayer": restarts the whole sequence. Steps already done are no-ops.
+  const [attempt, setAttempt] = useState(0);
+  const ready = status === 'ready';
 
   useEffect(() => {
     let cancelled = false;
@@ -29,18 +34,23 @@ export function AppProviders({ children }: Props) {
         await migrate();
         await seedIfEmpty();
         await restoreSession();
-        if (!cancelled) setReady(true);
+        if (!cancelled) setStatus('ready');
       } catch (err) {
-        log.error(TAG, 'DB init failed', err);
-        // In a real app: surface an error screen here
+        log.error(TAG, 'Startup failed', err);
+        if (!cancelled) setStatus('error');
       }
     }
 
-    init();
+    void init();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
+
+  const retry = () => {
+    setStatus('loading');
+    setAttempt(a => a + 1);
+  };
 
   // The offline access can expire while the app sits in the background: check on return.
   useEffect(() => {
@@ -51,10 +61,14 @@ export function AppProviders({ children }: Props) {
     return () => subscription.remove();
   }, [ready]);
 
+  if (status === 'error') {
+    return <StartupErrorScreen onRetry={retry} />;
+  }
+
   if (!ready) {
     return (
-      <View style={styles.loader}>
-        <ActivityIndicator size="large" color="#2563eb" />
+      <View style={styles.loader} accessibilityLabel="Démarrage en cours">
+        <ActivityIndicator size="large" color="#f97316" />
       </View>
     );
   }
@@ -67,6 +81,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f9fafb',
+    backgroundColor: '#0f172a',
   },
 });

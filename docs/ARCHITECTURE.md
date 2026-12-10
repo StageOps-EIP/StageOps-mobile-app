@@ -36,7 +36,9 @@ Chaque couche n'utilise que la couche juste en dessous : écrans → logique mé
 - Le logger (`@infra/logging`) est importable partout.
 - `src/shared/` est importable par toutes les couches et n'importe rien d'autre.
 - Seule exception autorisée : `src/presentation/AppProviders.tsx`, qui ouvre la base, applique les
-  migrations et insère les données de démo au démarrage, avant d'afficher le premier écran.
+  migrations, insère les données de démo et restaure la session au démarrage, avant d'afficher le
+  premier écran. Si l'une de ces étapes échoue, il affiche un écran d'erreur avec un bouton
+  « Réessayer » qui relance toute la séquence.
 
 Ainsi, les écrans restent simples et la logique peut être testée seule.
 
