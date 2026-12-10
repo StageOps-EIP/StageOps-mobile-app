@@ -147,13 +147,40 @@ function describe(error: unknown): string {
   return String(error);
 }
 
+// On iOS, Expo's fetch keeps CouchDB responses in an HTTP cache and revalidates them. When
+// CouchDB answers "304 Not Modified", PouchDB receives a replication checkpoint without its
+// `_id` and fails to save it ("412 missing_id"): the push restarted in a loop from the
+// beginning, so changes beyond the first batch (100 documents) never left the phone.
+// Expo's fetch ignores the `cache` option, so each GET gets a unique `_` parameter instead
+// (CouchDB ignores it) and never matches a cached response.
+let requestCounter = 0;
+
+function fetchWithoutCache(url: string | Request, init?: RequestInit): Promise<Response> {
+  const method = (init?.method ?? 'GET').toUpperCase();
+  if (typeof url !== 'string' || method !== 'GET') return fetch(url, init);
+  requestCounter += 1;
+  const separator = url.includes('?') ? '&' : '?';
+  return fetch(`${url}${separator}_=${Date.now()}-${requestCounter}`, init);
+}
+
+type RetryEmitter = { on(event: 'requestError', handler: (error: unknown) => void): unknown };
+
 /** Starts a live two-way replication. Returns a function that stops it. */
 export function startSync(remote: RemoteConfig, listener: SyncListener): () => void {
   const remoteDb = new Pouch<TrialContent>(remote.url, {
     auth: { username: remote.username, password: remote.password },
+    fetch: fetchWithoutCache,
   });
   const handler = getLocalDb().sync(remoteDb, { live: true, retry: true });
   log.info(TAG, `Sync started with ${remote.url}`);
+
+  // Sync does not forward the errors that make one direction retry: log them.
+  const directions = handler as unknown as Record<'push' | 'pull', RetryEmitter>;
+  for (const direction of ['push', 'pull'] as const) {
+    directions[direction].on('requestError', error =>
+      log.warn(TAG, `Sync ${direction} retrying after an error`, describe(error)),
+    );
+  }
 
   handler
     .on('change', info => listener.onChange(info.direction, info.change.docs.length))
