@@ -18,8 +18,11 @@ import {
   fetchEquipmentById,
   updateEquipmentStatus,
 } from '@features/inventory/usecases/inventoryUsecases';
+import { log } from '@infra/logging/log';
 import { KIND_LABEL, MODULE_LABEL } from '@shared/labels';
 import type { Equipment, EquipmentStatus } from '@shared/types';
+
+export const EQUIPMENT_LOAD_ERROR = "Impossible de charger l'équipement.";
 
 // ─────────────────────────────────────────────
 // Status metadata
@@ -188,36 +191,41 @@ export function EquipmentDetailsScreen({ route, navigation }: Props) {
   const [equipment, setEquipment] = useState<Equipment | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
+  // Reads the equipment; returns the cleanup that ignores a late answer.
+  const load = useCallback(() => {
+    let cancelled = false;
+    setLoading(true);
+    setNotFound(false);
+    setLoadError(null);
+    fetchEquipmentById(equipmentId)
+      .then(eq => {
+        if (cancelled) return;
+        if (!eq) {
+          setNotFound(true);
+        } else {
+          setEquipment(eq);
+        }
+      })
+      .catch((err: unknown) => {
+        // A read failure is not a missing equipment: say so and offer a retry.
+        log.warn('EquipmentDetails', 'Could not load the equipment', err);
+        if (!cancelled) setLoadError(EQUIPMENT_LOAD_ERROR);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [equipmentId]);
+
   // Load equipment on focus
-  useFocusEffect(
-    useCallback(() => {
-      let cancelled = false;
-      setLoading(true);
-      setNotFound(false);
-      fetchEquipmentById(equipmentId)
-        .then(eq => {
-          if (cancelled) return;
-          if (!eq) {
-            setNotFound(true);
-          } else {
-            setEquipment(eq);
-          }
-        })
-        .catch(() => {
-          if (!cancelled) setNotFound(true);
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false);
-        });
-      return () => {
-        cancelled = true;
-      };
-    }, [equipmentId]),
-  );
+  useFocusEffect(load);
 
   const handleStatusSelect = async (newStatus: EquipmentStatus) => {
     if (!equipment || newStatus === equipment.status) {
@@ -249,6 +257,23 @@ export function EquipmentDetailsScreen({ route, navigation }: Props) {
     return (
       <View style={[screenStyles.centered, { paddingTop: insets.top }]}>
         <ActivityIndicator color="#38bdf8" size="large" />
+      </View>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <View style={[screenStyles.centered, { paddingTop: insets.top }]}>
+        <Ionicons name="alert-circle-outline" size={40} color="#f87171" />
+        <Text style={screenStyles.errorText}>{loadError}</Text>
+        <TouchableOpacity
+          style={screenStyles.retry}
+          onPress={() => void load()}
+          accessibilityRole="button"
+          accessibilityLabel="Réessayer de charger l'équipement"
+        >
+          <Text style={screenStyles.btnText}>Réessayer</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -380,6 +405,13 @@ const screenStyles = StyleSheet.create({
     color: '#f87171',
     fontSize: 13,
     textAlign: 'center',
+  },
+  retry: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#334155',
   },
   actionBar: {
     position: 'absolute',
