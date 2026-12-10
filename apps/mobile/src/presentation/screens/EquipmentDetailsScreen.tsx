@@ -240,8 +240,8 @@ export function EquipmentDetailsScreen({ route, navigation }: Props) {
   const handleReportIncident = () => {
     navigation.navigate('Tabs', {
       screen: 'IncidentCreate',
-      params: { equipmentId, module: equipment?.module },
-    } as never);
+      params: { equipmentId, module: equipment?.module, openedAt: Date.now() },
+    });
   };
 
   // ── Loading / error states
