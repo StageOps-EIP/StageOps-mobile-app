@@ -46,7 +46,7 @@ Ainsi, les écrans restent simples et la logique peut être testée seule.
 
 | Domaine (`src/features/`) | Ce que le technicien peut faire |
 |---|---|
-| `auth` | Se connecter avec son email et son mot de passe, rester connecté, se déconnecter. |
+| `auth` | Se connecter avec son email et son mot de passe, rester connecté (hors ligne : 7 jours au plus), se déconnecter. |
 | `dashboard` | Voir les chiffres clés de l'inventaire et des incidents, et les derniers incidents. |
 | `inventory` | Consulter l'inventaire, filtrer le matériel, voir la fiche d'un équipement et changer son état. |
 | `incidents` | Déclarer un incident, éventuellement lié à un équipement. |

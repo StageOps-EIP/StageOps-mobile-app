@@ -14,6 +14,20 @@ export const API_BASE_URL: string = (
 export const HTTP_TIMEOUT_MS = 15_000;
 
 // ─────────────────────────────────────────────
+// Offline authorization (backend /api/auth/offline-grants)
+// ─────────────────────────────────────────────
+
+/** Must match the backend's JWT_ISSUER and OFFLINE_AUDIENCE (their default values). */
+export const OFFLINE_GRANT_ISSUER = 'stageops-api';
+export const OFFLINE_GRANT_AUDIENCE = 'stageops-offline';
+
+/** When online, a new authorization is requested once the current one has less than this left. */
+export const OFFLINE_GRANT_RENEW_BEFORE_MS = 2 * 24 * 60 * 60_000; // 2 days
+
+/** Tolerated gap between the phone's clock and the server's when checking the start date. */
+export const CLOCK_SKEW_MS = 5 * 60_000;
+
+// ─────────────────────────────────────────────
 // Data
 // ─────────────────────────────────────────────
 

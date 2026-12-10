@@ -1,6 +1,11 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { InvalidServerDataError, parseTokenPair } from './validation';
+import {
+  InvalidServerDataError,
+  parseOfflineGrantResponse,
+  parseOfflineSigningKeys,
+  parseTokenPair,
+} from './validation';
 
 describe('parseTokenPair', () => {
   it('keeps the two tokens of a login response and ignores the other fields', () => {
@@ -27,5 +32,45 @@ describe('parseTokenPair', () => {
     );
     expect(() => parseTokenPair(null)).toThrow(InvalidServerDataError);
     expect(() => parseTokenPair(['access', 'refresh'])).toThrow(InvalidServerDataError);
+  });
+});
+
+describe('parseOfflineGrantResponse', () => {
+  it('keeps the authorization and the device it was issued for', () => {
+    const raw = {
+      token: 'a.b.c',
+      device: {
+        id: 'device::1',
+        name: 'StageOps mobile (ios)',
+        created_at: '2026-12-10T08:00:00Z',
+      },
+      expires_at: '2026-12-17T08:00:00Z',
+    };
+
+    expect(parseOfflineGrantResponse(raw)).toEqual({ token: 'a.b.c', device_id: 'device::1' });
+  });
+
+  it('rejects a response without device', () => {
+    expect(() => parseOfflineGrantResponse({ token: 'a.b.c' })).toThrow(
+      new InvalidServerDataError('offline_grant.device'),
+    );
+  });
+});
+
+describe('parseOfflineSigningKeys', () => {
+  it('keeps only the Ed25519 keys', () => {
+    const raw = {
+      keys: [
+        { kty: 'OKP', crv: 'Ed25519', use: 'sig', alg: 'EdDSA', kid: 'offline-1', x: 'abc' },
+        { kty: 'RSA', kid: 'rsa-1', n: '...', e: 'AQAB' },
+      ],
+    };
+
+    expect(parseOfflineSigningKeys(raw)).toEqual([{ kid: 'offline-1', x: 'abc' }]);
+  });
+
+  it('rejects a key set without usable key', () => {
+    expect(() => parseOfflineSigningKeys({ keys: [] })).toThrow(InvalidServerDataError);
+    expect(() => parseOfflineSigningKeys({})).toThrow(InvalidServerDataError);
   });
 });

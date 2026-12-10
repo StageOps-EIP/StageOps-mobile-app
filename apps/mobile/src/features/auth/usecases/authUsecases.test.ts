@@ -2,7 +2,12 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 import { HttpError, HttpNetworkError, HttpTimeoutError } from '@infra/api/httpClient';
 import * as session from '@infra/auth/session';
-import { describeSignInError, signIn, validateSignInInput } from './authUsecases';
+import {
+  describeSignedOutReason,
+  describeSignInError,
+  signIn,
+  validateSignInInput,
+} from './authUsecases';
 
 jest.mock('@infra/auth/session', () => ({ signIn: jest.fn() }));
 jest.mock('@infra/logging/log', () => ({
@@ -62,5 +67,20 @@ describe('describeSignInError', () => {
     [new Error('anything else'), 'La connexion a échoué. Réessayez.'],
   ])('explains %p to the user', (err, message) => {
     expect(describeSignInError(err)).toBe(message);
+  });
+});
+
+describe('describeSignedOutReason', () => {
+  it('explains why the app signed the user out by itself', () => {
+    expect(describeSignedOutReason('offline-access-expired')).toBe(
+      'Votre accès hors ligne a expiré (7 jours au plus). Reconnectez-vous avec du réseau.',
+    );
+    expect(describeSignedOutReason('session-rejected')).toBe(
+      'Votre session a expiré ou a été fermée. Reconnectez-vous.',
+    );
+  });
+
+  it('says nothing after a normal sign-out', () => {
+    expect(describeSignedOutReason(null)).toBeNull();
   });
 });
