@@ -52,7 +52,7 @@ npx expo start
 ```
 
 `.env` contient l'URL de l'API StageOps (voir les commentaires de `.env.example`). Il est
-ignoré par git ; sans lui, l'app vise `http://localhost:8080`.
+ignoré par git ; sans lui, l'app vise `http://localhost:3000`.
 
 Scanner ensuite le QR code affiché dans le terminal : appareil photo sur iOS, application
 Expo Go sur Android. Au premier lancement, l'app crée sa base locale et insère des données de
