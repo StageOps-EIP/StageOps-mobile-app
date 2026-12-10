@@ -1,3 +1,4 @@
+import { getAllEquipment, getEquipmentById } from '@infra/db/repos/equipmentRepo';
 import { insertIncident } from '@infra/db/repos/incidentRepo';
 import { enqueue } from '@infra/db/repos/outboxRepo';
 import { getDeviceId } from '@infra/sync/device';
@@ -5,7 +6,7 @@ import { maybeSync } from '@infra/sync/syncEngine';
 import { DEMO_PROJECT_ID } from '@shared/constants';
 import { uuid } from '@shared/ids';
 import { toLocalDay } from '@shared/time';
-import type { Incident, IncidentSeverity, Module } from '@shared/types';
+import type { Equipment, Incident, IncidentSeverity, Module } from '@shared/types';
 
 // ─────────────────────────────────────────────
 // Types
@@ -16,18 +17,33 @@ export interface CreateIncidentInput {
   module: Module;
   severity: IncidentSeverity;
   description: string;
-  /** Optional — passed when reporting from an equipment details screen. */
+  /** Optional — must reference an existing, non-deleted equipment. */
   equipment_id?: string;
 }
 
+export const EQUIPMENT_NOT_FOUND_MESSAGE = 'Équipement introuvable';
+
 // ─────────────────────────────────────────────
-// Use-case
+// Read use-cases
+// ─────────────────────────────────────────────
+
+/**
+ * Equipment that can be attached to an incident (non-deleted, sorted by name).
+ * Local read only — works offline.
+ */
+export async function listEquipmentOptions(): Promise<Equipment[]> {
+  return getAllEquipment();
+}
+
+// ─────────────────────────────────────────────
+// Write use-cases
 // ─────────────────────────────────────────────
 
 /**
  * Creates an incident locally and enqueues an outbox event for sync.
  *
  * Steps:
+ *  0. If an equipment is given, check it exists locally (throws otherwise).
  *  1. Build incident row with a fresh UUID, status=open, timestamps=now.
  *  2. Insert into local SQLite via `insertIncident`.
  *  3. Enqueue INCIDENT_CREATE outbox event with all incident fields.
@@ -36,6 +52,14 @@ export interface CreateIncidentInput {
  * Returns the newly created Incident.
  */
 export async function createIncident(input: CreateIncidentInput): Promise<Incident> {
+  const equipmentId = input.equipment_id?.trim() || null;
+  if (equipmentId) {
+    const equipment = await getEquipmentById(equipmentId);
+    if (!equipment || equipment.deleted_at !== null) {
+      throw new Error(EQUIPMENT_NOT_FOUND_MESSAGE);
+    }
+  }
+
   const now = Date.now();
   const deviceId = await getDeviceId();
 
@@ -47,7 +71,7 @@ export async function createIncident(input: CreateIncidentInput): Promise<Incide
     description: input.description.trim() || null,
     severity: input.severity,
     status: 'open',
-    equipment_id: input.equipment_id?.trim() || null,
+    equipment_id: equipmentId,
     date: toLocalDay(now),
     reported_by: deviceId,
     resolved_at: null,
