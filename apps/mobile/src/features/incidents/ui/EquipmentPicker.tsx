@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   FlatList,
+  Keyboard,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   StyleSheet,
@@ -78,9 +80,14 @@ export function EquipmentPicker({ selectedId, disabled, onSelect }: Props) {
     load();
   };
 
+  const close = () => {
+    Keyboard.dismiss();
+    setOpen(false);
+  };
+
   const choose = (eq: Equipment | null) => {
     onSelect(eq);
-    setOpen(false);
+    close();
   };
 
   let fieldText = 'Aucun équipement';
@@ -108,84 +115,89 @@ export function EquipmentPicker({ selectedId, disabled, onSelect }: Props) {
       </TouchableOpacity>
       {error && !open ? <Text style={styles.errorText}>{error}</Text> : null}
 
-      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
-        <Pressable
-          style={styles.backdrop}
-          onPress={() => setOpen(false)}
-          accessibilityRole="button"
-          accessibilityLabel="Fermer la liste des équipements"
-        />
-        <View style={styles.sheet}>
-          <View style={styles.handle} />
-          <Text style={styles.sheetTitle}>Équipement concerné</Text>
-
-          <TextInput
-            style={styles.search}
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Rechercher (nom, emplacement, zone)"
-            placeholderTextColor="#475569"
-            autoCorrect={false}
-            accessibilityLabel="Rechercher un équipement"
-          />
-
-          <TouchableOpacity
-            style={[styles.option, selectedId === null && styles.optionActive]}
-            onPress={() => choose(null)}
+      <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
+        {/* A Modal is never resized by the keyboard (iOS, Android edge-to-edge): lift the
+            sheet ourselves. When the window is already resized, there is no overlap left. */}
+        <KeyboardAvoidingView behavior="padding" style={styles.keyboardAvoider}>
+          <Pressable
+            style={styles.backdrop}
+            onPress={close}
             accessibilityRole="button"
-            accessibilityLabel="Aucun équipement"
-            accessibilityState={{ selected: selectedId === null }}
-          >
-            <Text style={styles.optionName}>Aucun équipement</Text>
-            {selectedId === null && <Ionicons name="checkmark" size={18} color="#f97316" />}
-          </TouchableOpacity>
+            accessibilityLabel="Fermer la liste des équipements"
+          />
+          <View style={styles.sheet}>
+            <View style={styles.handle} />
+            <Text style={styles.sheetTitle}>Équipement concerné</Text>
 
-          {error ? (
-            <View style={styles.state}>
-              <Text style={styles.errorText}>{error}</Text>
-              <TouchableOpacity
-                style={styles.retry}
-                onPress={load}
-                accessibilityRole="button"
-                accessibilityLabel="Réessayer de charger les équipements"
-              >
-                <Text style={styles.retryText}>Réessayer</Text>
-              </TouchableOpacity>
-            </View>
-          ) : loading && items.length === 0 ? (
-            <ActivityIndicator color="#f97316" style={styles.state} />
-          ) : (
-            <FlatList
-              data={filtered}
-              keyExtractor={eq => eq.id}
-              keyboardShouldPersistTaps="handled"
-              style={styles.list}
-              ListEmptyComponent={<Text style={styles.emptyText}>Aucun équipement trouvé</Text>}
-              renderItem={({ item }) => {
-                const active = item.id === selectedId;
-                return (
-                  <TouchableOpacity
-                    style={[styles.option, active && styles.optionActive]}
-                    onPress={() => choose(item)}
-                    accessibilityRole="button"
-                    accessibilityLabel={item.name}
-                    accessibilityState={{ selected: active }}
-                  >
-                    <View style={styles.optionInfo}>
-                      <Text style={styles.optionName} numberOfLines={1}>
-                        {item.name}
-                      </Text>
-                      <Text style={styles.optionMeta} numberOfLines={1}>
-                        {[MODULE_LABEL[item.module], item.location].filter(Boolean).join(' · ')}
-                      </Text>
-                    </View>
-                    {active && <Ionicons name="checkmark" size={18} color="#f97316" />}
-                  </TouchableOpacity>
-                );
-              }}
+            <TextInput
+              style={styles.search}
+              value={search}
+              onChangeText={setSearch}
+              placeholder="Rechercher (nom, emplacement, zone)"
+              placeholderTextColor="#475569"
+              autoCorrect={false}
+              accessibilityLabel="Rechercher un équipement"
             />
-          )}
-        </View>
+
+            <TouchableOpacity
+              style={[styles.option, selectedId === null && styles.optionActive]}
+              onPress={() => choose(null)}
+              accessibilityRole="button"
+              accessibilityLabel="Aucun équipement"
+              accessibilityState={{ selected: selectedId === null }}
+            >
+              <Text style={styles.optionName}>Aucun équipement</Text>
+              {selectedId === null && <Ionicons name="checkmark" size={18} color="#f97316" />}
+            </TouchableOpacity>
+
+            {error ? (
+              <View style={styles.state}>
+                <Text style={styles.errorText}>{error}</Text>
+                <TouchableOpacity
+                  style={styles.retry}
+                  onPress={load}
+                  accessibilityRole="button"
+                  accessibilityLabel="Réessayer de charger les équipements"
+                >
+                  <Text style={styles.retryText}>Réessayer</Text>
+                </TouchableOpacity>
+              </View>
+            ) : loading && items.length === 0 ? (
+              <ActivityIndicator color="#f97316" style={styles.state} />
+            ) : (
+              <FlatList
+                testID="equipment-picker-list"
+                data={filtered}
+                keyExtractor={eq => eq.id}
+                keyboardShouldPersistTaps="handled"
+                style={styles.list}
+                ListEmptyComponent={<Text style={styles.emptyText}>Aucun équipement trouvé</Text>}
+                renderItem={({ item }) => {
+                  const active = item.id === selectedId;
+                  return (
+                    <TouchableOpacity
+                      style={[styles.option, active && styles.optionActive]}
+                      onPress={() => choose(item)}
+                      accessibilityRole="button"
+                      accessibilityLabel={item.name}
+                      accessibilityState={{ selected: active }}
+                    >
+                      <View style={styles.optionInfo}>
+                        <Text style={styles.optionName} numberOfLines={1}>
+                          {item.name}
+                        </Text>
+                        <Text style={styles.optionMeta} numberOfLines={1}>
+                          {[MODULE_LABEL[item.module], item.location].filter(Boolean).join(' · ')}
+                        </Text>
+                      </View>
+                      {active && <Ionicons name="checkmark" size={18} color="#f97316" />}
+                    </TouchableOpacity>
+                  );
+                }}
+              />
+            )}
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
     </>
   );
@@ -212,12 +224,17 @@ const styles = StyleSheet.create({
   fieldPlaceholder: {
     color: '#64748b',
   },
+  keyboardAvoider: {
+    flex: 1,
+  },
   backdrop: {
     flex: 1,
     backgroundColor: '#00000088',
   },
   sheet: {
     maxHeight: '75%',
+    // With the keyboard open, the backdrop shrinks first, then the list (see `list`).
+    flexShrink: 1,
     backgroundColor: '#1e293b',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
@@ -253,6 +270,8 @@ const styles = StyleSheet.create({
   },
   list: {
     flexGrow: 0,
+    // Keeps the title and the search field visible when space runs out.
+    flexShrink: 1,
   },
   option: {
     flexDirection: 'row',

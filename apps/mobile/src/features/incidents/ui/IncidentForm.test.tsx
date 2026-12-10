@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { Keyboard } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { Equipment } from '@shared/types';
@@ -112,5 +113,32 @@ describe('IncidentForm — choix de l’équipement', () => {
 
     expect(await screen.findByLabelText('Lyre face jardin')).toBeTruthy();
     expect(screen.queryByText(LOAD_ERROR_MESSAGE)).toBeNull();
+  });
+  it('selects a result on the first tap with the keyboard open, then closes the keyboard', async () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    const { onSubmit } = await renderForm();
+
+    await fireEvent.press(await screen.findByLabelText("Choisir l'équipement concerné"));
+    const search = screen.getByLabelText('Rechercher un équipement');
+    await fireEvent(search, 'focus');
+    await fireEvent.changeText(search, 'console');
+
+    // "handled": a tap on a result is processed instead of only dismissing the keyboard.
+    expect(screen.getByTestId('equipment-picker-list').props.keyboardShouldPersistTaps).toBe(
+      'handled',
+    );
+    expect(screen.queryByLabelText('Lyre face jardin')).toBeNull();
+
+    await fireEvent.press(screen.getByLabelText('Console son'));
+
+    expect(dismiss).toHaveBeenCalled();
+    expect(screen.queryByLabelText('Rechercher un équipement')).toBeNull();
+    expect(screen.getByText('Console son')).toBeTruthy();
+
+    await submitWithTitle('Larsen');
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ equipment_id: 'equip-console' }),
+    );
+    dismiss.mockRestore();
   });
 });
