@@ -5,7 +5,9 @@ import { Ionicons } from '@expo/vector-icons';
 
 import type { RootStackScreenProps } from '@presentation/navigation/types';
 import { LoginForm } from '@features/auth/ui/LoginForm';
+import { useSession } from '@features/auth/ui/useSession';
 import {
+  describeSignedOutReason,
   describeSignInError,
   signIn,
   validateSignInInput,
@@ -15,8 +17,12 @@ type Props = RootStackScreenProps<'Login'>;
 
 export function LoginScreen(_: Props) {
   const insets = useSafeAreaInsets();
+  const session = useSession();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Why the app signed the user out by itself (expired offline access, closed session).
+  const notice = session.status === 'signed-out' ? describeSignedOutReason(session.reason) : null;
 
   // On success the navigator replaces this screen with the app: nothing to do here.
   const handleSubmit = async (email: string, password: string) => {
@@ -53,11 +59,18 @@ export function LoginScreen(_: Props) {
         </View>
         <Text style={styles.subtitle}>Connectez-vous pour accéder à l’application.</Text>
 
+        {notice && (
+          <View style={styles.notice} accessibilityRole="alert">
+            <Ionicons name="time-outline" size={18} color="#fbbf24" />
+            <Text style={styles.noticeText}>{notice}</Text>
+          </View>
+        )}
+
         <LoginForm submitting={submitting} error={error} onSubmit={handleSubmit} />
 
         <Text style={styles.hint}>
-          La première connexion demande du réseau. Ensuite, l’application reste utilisable hors
-          ligne.
+          La connexion demande du réseau. Ensuite, l’application reste utilisable hors ligne pendant
+          7 jours au plus.
         </Text>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -86,6 +99,22 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontSize: 15,
     color: '#94a3b8',
+  },
+  notice: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    marginTop: 20,
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#78350f',
+    backgroundColor: '#1c1917',
+  },
+  noticeText: {
+    flex: 1,
+    fontSize: 13,
+    color: '#fde68a',
   },
   hint: {
     marginTop: 24,

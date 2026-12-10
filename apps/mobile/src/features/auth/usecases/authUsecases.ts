@@ -2,7 +2,7 @@ import { HttpError, HttpNetworkError, HttpTimeoutError } from '@infra/api/httpCl
 import * as session from '@infra/auth/session';
 import { log } from '@infra/logging/log';
 
-export type { SessionSnapshot } from '@infra/auth/session';
+export type { SessionSnapshot, SignedOutReason } from '@infra/auth/session';
 
 const TAG = 'Auth';
 
@@ -18,9 +18,33 @@ export function subscribeSession(listener: () => void): () => void {
   return session.subscribeSession(listener);
 }
 
-/** Reopens the saved session at startup. Does not wait for the network. */
+/**
+ * Reopens the saved session at startup. Without network, it opens only while the offline
+ * authorization is valid (7 days at most).
+ */
 export function restoreSession(): Promise<session.SessionSnapshot> {
   return session.restoreSession();
+}
+
+/** To call when the app comes back to the foreground. Never throws. */
+export async function revalidateSession(): Promise<void> {
+  try {
+    await session.revalidateSession();
+  } catch (err) {
+    log.error(TAG, 'Session check on foreground failed', err);
+  }
+}
+
+/** Explains to the user why they were signed out, or null after a normal sign-out. */
+export function describeSignedOutReason(reason: session.SignedOutReason | null): string | null {
+  switch (reason) {
+    case 'offline-access-expired':
+      return 'Votre accès hors ligne a expiré (7 jours au plus). Reconnectez-vous avec du réseau.';
+    case 'session-rejected':
+      return 'Votre session a expiré ou a été fermée. Reconnectez-vous.';
+    case null:
+      return null;
+  }
 }
 
 // ─────────────────────────────────────────────

@@ -149,3 +149,21 @@ export interface TokenPair {
   /** Long-lived (30 days), single-use token exchanged for a new pair. Kept in secure storage. */
   refresh_token: string;
 }
+
+/**
+ * Returned by /api/auth/offline-grants: an authorization signed by the server (Ed25519 JWT),
+ * valid 7 days at most, that the phone checks alone to open without network.
+ */
+export interface OfflineGrantResponse {
+  token: string;
+  /** Device registered by the server for this authorization ("device::<uuid>"). */
+  device_id: string;
+}
+
+/** Public key from /.well-known/jwks.json that verifies offline authorizations. */
+export interface OfflineSigningKey {
+  /** Key identifier, repeated in the header of each authorization. */
+  kid: string;
+  /** Ed25519 public key, base64url. */
+  x: string;
+}

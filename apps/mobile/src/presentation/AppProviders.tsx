@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, AppState } from 'react-native';
 import { openDatabase } from '@infra/db/db';
 import { migrate } from '@infra/db/migrations';
 import { seedIfEmpty } from '@infra/db/seed';
 import { log } from '@infra/logging/log';
-import { restoreSession } from '@features/auth/usecases/authUsecases';
+import { restoreSession, revalidateSession } from '@features/auth/usecases/authUsecases';
 
 const TAG = 'AppProviders';
 
@@ -41,6 +41,15 @@ export function AppProviders({ children }: Props) {
       cancelled = true;
     };
   }, []);
+
+  // The offline access can expire while the app sits in the background: check on return.
+  useEffect(() => {
+    if (!ready) return;
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') void revalidateSession();
+    });
+    return () => subscription.remove();
+  }, [ready]);
 
   if (!ready) {
     return (

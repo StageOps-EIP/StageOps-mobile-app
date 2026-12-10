@@ -80,6 +80,32 @@ L'onglet Réglages de l'app affiche l'adresse utilisée. Si la connexion répond
 injoignable », ouvrir `http://<ip-du-pc>:3000/api/health/live` dans le navigateur du téléphone :
 la page doit afficher `{"status":"ok"}`.
 
+Sous Windows, si CouchDB s'arrête dès son démarrage sans rien afficher : le fichier
+`stageops.ini` monté en lecture seule l'en empêche. Dans `docker-compose.dev.yml`, retirer ce
+montage et copier le fichier dans l'image :
+
+```yaml
+  couchdb:
+    build:
+      context: ./deploy/couchdb
+      dockerfile_inline: |
+        FROM couchdb:3.5.2.1
+        COPY stageops.ini /opt/couchdb/etc/local.d/stageops.ini
+```
+
+### Tester le hors ligne
+
+Avec Expo Go, le mode avion coupe aussi la liaison avec Metro. Pour simuler l'absence de réseau,
+arrêter seulement l'API, depuis le dossier du backend :
+
+```bash
+docker compose -f docker-compose.dev.yml stop backend    # relancer avec : start backend
+```
+
+Pour vérifier la fin de l'accès hors ligne (7 jours) sans attendre, avancer la date du
+téléphone de 8 jours (réglage manuel de la date et de l'heure), API arrêtée, puis rouvrir l'app :
+elle doit demander de se reconnecter. Remettre ensuite la date automatique.
+
 ## Ajouter une migration SQLite
 
 Règles du prototype SQLite, à remplacer lors de la migration vers PouchDB (cf. `docs/DECISIONS.md`).

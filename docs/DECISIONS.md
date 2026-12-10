@@ -116,8 +116,9 @@ remplace. Les procédures associées vivent dans `docs/RUNBOOK.md`.
   (`expo-secure-store`), lisible seulement quand le téléphone est déverrouillé et jamais copié
   sur un autre téléphone par une sauvegarde. Le jeton d'accès (valable 15 minutes) reste
   uniquement en mémoire. Au démarrage, l'app rouvre la session enregistrée sans attendre le
-  serveur ; elle ne déconnecte l'utilisateur que si le serveur refuse la session. Les jetons
-  sont renouvelés une seule fois à la fois.
+  serveur tant que l'autorisation hors ligne est valable (voir plus bas) ; elle ne déconnecte
+  l'utilisateur que si le serveur refuse la session. Les jetons sont renouvelés une seule fois à
+  la fois.
 - **Raison** : c'est ce que demande le backend, et l'app doit s'ouvrir sans réseau. Le
   renouvellement se fait un par un car le serveur révoque toute la session si le même jeton de
   renouvellement lui est envoyé deux fois.
@@ -131,6 +132,39 @@ remplace. Les procédures associées vivent dans `docs/RUNBOOK.md`.
 - **Raison** : les effacer ferait perdre les modifications pas encore envoyées au serveur. À
   revoir lors de la migration vers PouchDB, quand chaque utilisateur ne recevra que les données
   de son théâtre.
+
+## Accès hors ligne limité par l'autorisation signée du serveur
+
+- **Date** : 2026-12-10
+- **Décision** : à chaque connexion, l'app demande au serveur une autorisation hors ligne,
+  valable 7 jours au plus et signée par lui, ainsi que sa clé publique. Sans réseau, l'app ne
+  s'ouvre que si cette autorisation est valable : le téléphone vérifie seul la signature, qu'elle
+  a été délivrée pour ce téléphone et cet utilisateur, et sa date de fin. Avec du réseau, l'app
+  s'ouvre si le serveur confirme la session, même si l'autorisation a expiré. Quand
+  l'autorisation expire hors ligne, l'app demande de se reconnecter, **sans effacer les données
+  du téléphone**. La vérification se fait aussi quand l'app revient au premier plan.
+- **Raison** : c'est ce que prévoit le backend pour limiter l'usage d'un téléphone perdu ou
+  volé. Les données sont gardées pour ne pas perdre les modifications pas encore envoyées.
+- **Limite** : sans réseau, le téléphone se fie à sa propre horloge. Reculer l'heure du
+  téléphone prolonge l'accès hors ligne ; c'est impossible à empêcher sans serveur.
+
+## Renouvellement de l'autorisation hors ligne
+
+- **Date** : 2026-12-10
+- **Décision** : avec du réseau, l'app demande une nouvelle autorisation quand il reste moins de
+  2 jours à l'actuelle. Un utilisateur qui se connecte régulièrement n'est donc jamais bloqué.
+- **Raison** : le serveur ne permet pas de prolonger une autorisation. Chaque demande enregistre
+  un nouvel appareil de l'utilisateur côté serveur ; le seuil de 2 jours limite leur nombre. À
+  confirmer avec l'équipe backend.
+
+## Vérification des signatures avec `@noble/curves`
+
+- **Date** : 2026-12-10
+- **Décision** : la signature de l'autorisation hors ligne (algorithme Ed25519) est vérifiée
+  avec la bibliothèque `@noble/curves`, en version 1.9.7.
+- **Raison** : elle est écrite entièrement en JavaScript, donc elle fonctionne dans Expo Go, et
+  elle est auditée. La version 2 n'est publiée qu'au format ESM, que Jest ne charge pas sans
+  configuration supplémentaire.
 
 ## Visualisation technique et notifications push hors périmètre de la phase 1
 
